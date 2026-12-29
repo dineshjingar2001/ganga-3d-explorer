@@ -1,0 +1,467 @@
+{
+  "id": "rishikesh-haridwar",
+  "name": "Rishikesh to Haridwar",
+  "nameHi": "ऋषिकेश से हरिद्वार",
+  "basin": "Ganga (Ganges) River Basin — Foothills to Plains",
+  "reachOrder": 3,
+  "bbox": {
+    "lonMin": 78.04,
+    "latMin": 29.84,
+    "lonMax": 78.42,
+    "latMax": 30.2
+  },
+  "projection": {
+    "type": "LocalMetricEquirectangular",
+    "centerLon": 78.23,
+    "centerLat": 30.02,
+    "metersPerDegLon": 96386.513,
+    "metersPerDegLat": 110855.0,
+    "worldWidthM": 36626.9,
+    "worldDepthM": 39907.8
+  },
+  "terrain": {
+    "elevationFile": "elevation_u16.bin",
+    "riverCarveFile": "river_carve_sparse.bin",
+    "cols": 1025,
+    "rows": 1025,
+    "eleMinM": 249.0,
+    "eleMaxM": 1801.0,
+    "sourceResolutionM": 30,
+    "textures": {
+      "satelliteHigh": "sentinel2_2016_4096.jpg",
+      "satelliteBalanced": "sentinel2_2016_2048.jpg",
+      "normalAo": "normal_ao_2048.jpg"
+    },
+    "adaptiveMesh": {
+      "riverDistFile": "river_dist_u8.bin",
+      "distCols": 257,
+      "distRows": 257,
+      "maxCellSize": 8,
+      "fineRadiusKm": 1.4,
+      "midRadiusKm": 3.5,
+      "coarseRadiusKm": 8.0
+    },
+    "detailPatches": [
+      {
+        "id": "lakshman_jhula",
+        "name": "Lakshman Jhula",
+        "centerLon": 78.33,
+        "centerLat": 30.1264,
+        "file": "detail_tiles/lakshman_jhula_s2_2016.jpg",
+        "uvBounds": [
+          0.663158,
+          0.701111,
+          0.863158,
+          0.89
+        ],
+        "sizeKB": 107.6
+      },
+      {
+        "id": "rishikesh",
+        "name": "Rishikesh",
+        "centerLon": 78.29162,
+        "centerLat": 30.10865,
+        "file": "detail_tiles/rishikesh_s2_2016.jpg",
+        "uvBounds": [
+          0.562158,
+          0.651806,
+          0.762158,
+          0.840694
+        ],
+        "sizeKB": 117.1
+      },
+      {
+        "id": "pashulok",
+        "name": "Pashulok Barrage",
+        "centerLon": 78.28832,
+        "centerLat": 30.07421,
+        "file": "detail_tiles/pashulok_s2_2016.jpg",
+        "uvBounds": [
+          0.553474,
+          0.556139,
+          0.753474,
+          0.745028
+        ],
+        "sizeKB": 125.3
+      },
+      {
+        "id": "chila",
+        "name": "Chila",
+        "centerLon": 78.21309,
+        "centerLat": 29.97449,
+        "file": "detail_tiles/chila_s2_2016.jpg",
+        "uvBounds": [
+          0.3555,
+          0.279139,
+          0.5555,
+          0.468028
+        ],
+        "sizeKB": 146.6
+      },
+      {
+        "id": "bhimgoda",
+        "name": "Bhimgoda Barrage",
+        "centerLon": 78.18056,
+        "centerLat": 29.95712,
+        "file": "detail_tiles/bhimgoda_s2_2016.jpg",
+        "uvBounds": [
+          0.269895,
+          0.230889,
+          0.469895,
+          0.419778
+        ],
+        "sizeKB": 155.9
+      },
+      {
+        "id": "har_ki_pauri",
+        "name": "Har Ki Pauri",
+        "centerLon": 78.17086,
+        "centerLat": 29.95664,
+        "file": "detail_tiles/har_ki_pauri_s2_2016.jpg",
+        "uvBounds": [
+          0.244368,
+          0.229556,
+          0.444368,
+          0.418444
+        ],
+        "sizeKB": 156.9
+      },
+      {
+        "id": "haridwar",
+        "name": "Haridwar",
+        "centerLon": 78.15433,
+        "centerLat": 29.94747,
+        "file": "detail_tiles/haridwar_s2_2016.jpg",
+        "uvBounds": [
+          0.200868,
+          0.204083,
+          0.400868,
+          0.392972
+        ],
+        "sizeKB": 160.1
+      }
+    ],
+    "imageryEditions": {
+      "2016": {
+        "label": "Sentinel-2 Cloudless 2016 (EOX, CC BY 4.0)",
+        "satelliteHigh": "sentinel2_2016_4096.jpg",
+        "satelliteBalanced": "sentinel2_2016_2048.jpg",
+        "detailSuffix": "_s2_2016.jpg",
+        "attributionShort": "Sentinel-2 cloudless (s2maps.eu) by EOX — Copernicus 2016–17 (CC BY 4.0)",
+        "attributionFull": "Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017) — Licensed under CC BY 4.0.",
+        "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)"
+      }
+    },
+    "defaultImageryEdition": "2016"
+  },
+  "datasets": {
+    "rivers": "rivers.json",
+    "glaciers": "glaciers.json",
+    "waterBodies": "water_bodies.json",
+    "landmarks": [
+      "places.json",
+      "peaks.json",
+      "glaciers_valleys.json",
+      "dams_ghats_temples.json"
+    ],
+    "sources": "sources.json"
+  },
+  "restartLabel": "Restart above Rishikesh (0 km)",
+  "closingCallout": {
+    "hi": "नक्शा यहाँ समाप्त होता है",
+    "en": "The map ends here."
+  },
+  "wideEndView": {
+    "camLon": 78.25,
+    "camLat": 30.005,
+    "camAltM": 5600.0,
+    "lookLon": 78.165,
+    "lookLat": 29.932,
+    "lookAltM": 270.0
+  },
+  "tour": {
+    "id": "rishikesh-haridwar-tour",
+    "buttonLabel": "Haridwar Tour",
+    "buttonLabelHi": "हरिद्वार यात्रा",
+    "pauseDurationSec": 3.5,
+    "waitForStopCalloutOnScreen": true,
+    "stops": [
+      {
+        "id": "lakshman_jhula",
+        "order": 1,
+        "name": "Lakshman Jhula",
+        "nameHi": "लक्ष्मण झूला",
+        "nameHiSource": "provided by editor",
+        "subtitle": "Historic suspension bridge above Rishikesh gorge",
+        "lon": 78.33,
+        "lat": 30.1264,
+        "camOffsetKm": [
+          -2.8,
+          2.2,
+          3.0
+        ],
+        "osmId": "way/102572833",
+        "primaryRiver": "Ganga",
+        "primaryRiverHi": "गंगा",
+        "primaryColor": "#f8fafc",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#38bdf8",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 345.8,
+        "riverKm": 12.55
+      },
+      {
+        "id": "rishikesh",
+        "order": 2,
+        "name": "Rishikesh",
+        "nameHi": "ऋषिकेश",
+        "nameHiSource": "OSM name:hi",
+        "subtitle": "Himalayan foothill town at the Ganga exit",
+        "lon": 78.29162,
+        "lat": 30.10865,
+        "camOffsetKm": [
+          -3.4,
+          2.5,
+          3.8
+        ],
+        "osmId": "node/3735821429",
+        "primaryRiver": "Ganga",
+        "primaryRiverHi": "गंगा",
+        "primaryColor": "#f8fafc",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#38bdf8",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 369.2,
+        "riverKm": 18.15
+      },
+      {
+        "id": "pashulok",
+        "order": 3,
+        "name": "Pashulok Barrage",
+        "nameHi": "पशुलोक बैराज",
+        "nameHiSource": "provided by editor",
+        "subtitle": "Diverts Ganga water into the Chila Power Channel",
+        "lon": 78.28832,
+        "lat": 30.07421,
+        "camOffsetKm": [
+          -3.0,
+          2.2,
+          3.2
+        ],
+        "osmId": "way/310087270",
+        "primaryRiver": "Ganga",
+        "primaryRiverHi": "गंगा",
+        "primaryColor": "#f8fafc",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#38bdf8",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 331.2,
+        "riverKm": 21.55
+      },
+      {
+        "id": "chila",
+        "order": 4,
+        "name": "Chila",
+        "nameHi": "चीला",
+        "nameHiSource": "provided by editor",
+        "subtitle": "Braided Ganga channels & Rajaji foothills",
+        "lon": 78.21309,
+        "lat": 29.97449,
+        "camOffsetKm": [
+          -3.8,
+          2.6,
+          4.0
+        ],
+        "osmId": "node/342115896",
+        "primaryRiver": "Ganga",
+        "primaryRiverHi": "गंगा",
+        "primaryColor": "#f8fafc",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#38bdf8",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 317.2,
+        "riverKm": 35.11
+      },
+      {
+        "id": "bhimgoda",
+        "order": 5,
+        "name": "Bhimgoda Barrage",
+        "nameHi": "भीमगोड़ा बैराज",
+        "nameHiSource": "provided by editor",
+        "subtitle": "Headworks feeding the Upper Ganga Canal",
+        "lon": 78.18056,
+        "lat": 29.95712,
+        "camOffsetKm": [
+          -2.8,
+          2.1,
+          3.0
+        ],
+        "osmId": "way/165966636",
+        "primaryRiver": "Ganga",
+        "primaryRiverHi": "गंगा",
+        "primaryColor": "#f8fafc",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#38bdf8",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 290.0,
+        "riverKm": 41.04
+      },
+      {
+        "id": "har_ki_pauri",
+        "order": 6,
+        "name": "Har Ki Pauri",
+        "nameHi": "हर की पौड़ी",
+        "nameHiSource": "OSM name:hi",
+        "subtitle": "Sacred ghat along the Upper Ganga Canal",
+        "lon": 78.17086,
+        "lat": 29.95664,
+        "camOffsetKm": [
+          -2.3,
+          1.8,
+          2.6
+        ],
+        "osmId": "node/5984981985",
+        "primaryRiver": "Ganga",
+        "primaryRiverHi": "गंगा",
+        "primaryColor": "#f8fafc",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#38bdf8",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 292.1,
+        "riverKm": 41.47
+      },
+      {
+        "id": "haridwar",
+        "order": 7,
+        "name": "Haridwar",
+        "nameHi": "हरिद्वार",
+        "nameHiSource": "OSM name:hi",
+        "subtitle": "Gateway where the Ganga enters the North Indian plains",
+        "lon": 78.15433,
+        "lat": 29.94747,
+        "camOffsetKm": [
+          -4.4,
+          3.2,
+          4.8
+        ],
+        "osmId": "node/567473843",
+        "callout": {
+          "hi": "यहाँ गंगा पहाड़ों से मैदानों में उतरती है",
+          "en": "Here the Ganga leaves the mountains for the plains"
+        },
+        "primaryRiver": "Ganga",
+        "primaryRiverHi": "गंगा",
+        "primaryColor": "#f8fafc",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#38bdf8",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 296.6,
+        "riverKm": 43.76
+      }
+    ]
+  },
+  "cameraBookmarks": [
+    {
+      "id": "overview",
+      "label": "Overview",
+      "targetLon": 78.22,
+      "targetLat": 30.015,
+      "camOffsetKm": [
+        -1.5,
+        29.0,
+        39.0
+      ]
+    },
+    {
+      "id": "lakshman_jhula",
+      "label": "Lakshman Jhula",
+      "targetLon": 78.33,
+      "targetLat": 30.1264,
+      "camOffsetKm": [
+        -2.8,
+        2.2,
+        3.0
+      ]
+    },
+    {
+      "id": "rishikesh",
+      "label": "Rishikesh",
+      "targetLon": 78.29162,
+      "targetLat": 30.10865,
+      "camOffsetKm": [
+        -3.4,
+        2.5,
+        3.8
+      ]
+    },
+    {
+      "id": "pashulok",
+      "label": "Pashulok",
+      "targetLon": 78.28832,
+      "targetLat": 30.07421,
+      "camOffsetKm": [
+        -3.0,
+        2.2,
+        3.2
+      ]
+    },
+    {
+      "id": "chila",
+      "label": "Chila",
+      "targetLon": 78.21309,
+      "targetLat": 29.97449,
+      "camOffsetKm": [
+        -3.8,
+        2.6,
+        4.0
+      ]
+    },
+    {
+      "id": "bhimgoda",
+      "label": "Bhimgoda",
+      "targetLon": 78.18056,
+      "targetLat": 29.95712,
+      "camOffsetKm": [
+        -2.8,
+        2.1,
+        3.0
+      ]
+    },
+    {
+      "id": "har_ki_pauri",
+      "label": "Har Ki Pauri",
+      "targetLon": 78.17086,
+      "targetLat": 29.95664,
+      "camOffsetKm": [
+        -2.3,
+        1.8,
+        2.6
+      ]
+    },
+    {
+      "id": "haridwar",
+      "label": "Haridwar",
+      "targetLon": 78.15433,
+      "targetLat": 29.94747,
+      "camOffsetKm": [
+        -4.4,
+        3.2,
+        4.8
+      ]
+    }
+  ]
+}

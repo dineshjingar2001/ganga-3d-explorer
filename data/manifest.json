@@ -35,6 +35,22 @@
       ]
     },
     {
+      "id": "rishikesh-haridwar",
+      "name": "Rishikesh to Haridwar",
+      "nameEn": "Rishikesh to Haridwar",
+      "nameHi": "ऋषिकेश से हरिद्वार",
+      "status": "active",
+      "path": "data/reaches/rishikesh-haridwar/region.json",
+      "riverKmSpan": [
+        0,
+        57.0
+      ],
+      "elevationSpanM": [
+        249,
+        1803
+      ]
+    },
+    {
       "id": "rishikesh-prayagraj",
       "name": "Rishikesh to Prayagraj (Upper Indo-Gangetic Plains)",
       "status": "extensible_slot",

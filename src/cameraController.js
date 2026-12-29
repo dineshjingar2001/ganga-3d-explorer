@@ -65,7 +65,11 @@ export class CameraController {
       totalKm: reachData.rivers.rishikeshKm || 215.0,
       confluenceKm: lastConf?.riverKm ?? lastConf?.riverKmFromGaumukh ?? 209.39,
       upperRiverName:
-        reachData.rivers.flyPathRivers?.[0] === "alaknanda" ? "Alaknanda River" : "Bhagirathi River",
+        reachData.rivers.flyPathRivers?.[0] === "alaknanda"
+          ? "Alaknanda River"
+          : reachData.rivers.flyPathRivers?.[0] === "ganga"
+          ? "Ganga River"
+          : "Bhagirathi River",
       lowerRiverName: "Ganga River",
       samples: [],
       camCurve: null,
@@ -409,6 +413,16 @@ export class CameraController {
       const wideLookPos = new THREE.Vector3(wideLookXZ.x, 420.0, wideLookXZ.z);
       camPos.lerp(wideCamPos, endBlend);
       lookPos.lerp(wideLookPos, endBlend);
+    } else if (clamped > 0.82 && !pausedStop && this.reachData.region.wideEndView) {
+      // Wide panoramic end-of-flight view for modular plains reaches (e.g. Rishikesh to Haridwar)
+      const wev = this.reachData.region.wideEndView;
+      const endBlend = THREE.MathUtils.smoothstep(clamped, 0.82, 1.0);
+      const wideCamXZ = this.projector.lonLatToXZ(wev.camLon, wev.camLat);
+      const wideLookXZ = this.projector.lonLatToXZ(wev.lookLon, wev.lookLat);
+      const wideCamPos = new THREE.Vector3(wideCamXZ.x, wev.camAltM, wideCamXZ.z);
+      const wideLookPos = new THREE.Vector3(wideLookXZ.x, wev.lookAltM, wideLookXZ.z);
+      camPos.lerp(wideCamPos, endBlend);
+      lookPos.lerp(wideLookPos, endBlend);
     }
 
     const minGround = this.terrain.sampleMeshHeight(camPos.x, camPos.z, true) + 270.0;
@@ -599,8 +613,13 @@ export class CameraController {
           const stop = this.flight.tourStops[this.flight.nextStopIdx];
           this.flight.progress = stop.t;
           this.flight.pausingAtStop = stop;
-          const devDur = this.reachData.region.tour?.waitForDevprayagOnScreen ? 6.2 : 5.0;
-          const stopDur = stop.id === "devprayag" ? devDur : this.flight.pauseTotalSec;
+          const hasCallout = stop.id === "devprayag" || Boolean(stop.callout);
+          const devDur =
+            this.reachData.region.tour?.waitForDevprayagOnScreen ||
+            this.reachData.region.tour?.waitForStopCalloutOnScreen
+              ? 6.2
+              : 5.0;
+          const stopDur = hasCallout ? devDur : this.flight.pauseTotalSec;
           this.flight.currentPauseTotalSec = stopDur;
           this.flight.pauseRemainingSec = stopDur;
           this.flight.pauseEntryCamPos = this.camera.position.clone();
@@ -746,7 +765,12 @@ export class CameraController {
       ctx.lineTo(mx, padT + plotH);
       ctx.stroke();
 
-      const displayLabel = isNarrow && m.label === "Tehri Dam" ? "Tehri" : m.label;
+      const displayLabel =
+        isNarrow && m.label === "Tehri Dam"
+          ? "Tehri"
+          : isNarrow && m.label === "Lakshman Jhula"
+          ? "L. Jhula"
+          : m.label;
       const textW = ctx.measureText(displayLabel).width;
       let align = "center";
       let leftX = mx - textW / 2;
@@ -765,7 +789,8 @@ export class CameraController {
         rightX = w - padR;
       }
 
-      if (leftX >= lastLabelRight + labelGap && rightX <= w - padR + 2 * dpr) {
+      const reqGap = m.isPrayag && isNarrow ? 3 * dpr : labelGap;
+      if (leftX >= lastLabelRight + reqGap && rightX <= w - padR + 2 * dpr) {
         ctx.fillStyle = m.isPrayag ? col : "rgba(205, 224, 244, 0.78)";
         ctx.textAlign = align;
         ctx.fillText(displayLabel, align === "right" && rightX === w - padR ? w - padR : mx, h - 1 * dpr);

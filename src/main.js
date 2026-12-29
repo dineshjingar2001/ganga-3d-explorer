@@ -832,11 +832,17 @@ class GangaExplorerApp {
 
     dockToggle.textContent = flight.playing ? "\u23F8" : "\u25B6";
 
-    // Devprayag Ganga announcement:
+    // Devprayag / Stop Callout announcement:
     //  - Panch Prayag keeps its exact existing immediate 5s behavior
-    //  - Gangotri-Rishikesh waits until camera has settled AND Devprayag is projected on screen
-    const waitOnScreen = Boolean(this.reachData?.region?.tour?.waitForDevprayagOnScreen);
-    if (flight.mode === "tour" && flight.pausingAtStop?.id === "devprayag") {
+    //  - Gangotri-Rishikesh & Rishikesh-Haridwar wait until camera has stopped AND the stop is projected on screen
+    const waitOnScreen = Boolean(
+      this.reachData?.region?.tour?.waitForDevprayagOnScreen ||
+        this.reachData?.region?.tour?.waitForStopCalloutOnScreen
+    );
+    const hasStopCallout =
+      flight.mode === "tour" &&
+      (flight.pausingAtStop?.id === "devprayag" || Boolean(flight.pausingAtStop?.callout));
+    if (hasStopCallout) {
       if (!waitOnScreen) {
         this._showDevprayagCallout(5000);
       }
@@ -890,9 +896,18 @@ class GangaExplorerApp {
     if (el) el.classList.add("hidden");
   }
 
-  _showDevprayagCallout(durationMs = 5000) {
+  _showDevprayagCallout(durationMs = 5000, customCallout = null) {
     const el = document.getElementById("devprayag-callout");
     if (!el) return;
+    if (customCallout) {
+      const hi = customCallout.hi || "";
+      const en = customCallout.en || "";
+      if (this.langMode === "hi" && hi) el.textContent = hi;
+      else if (this.langMode === "en" && en) el.textContent = en;
+      else el.textContent = hi && en ? `${hi} / ${en}` : hi || en;
+    } else {
+      el.textContent = "यहाँ से नदी गंगा कहलाती है / From here, the river is called the Ganga";
+    }
     if (this._devprayagCalloutTimer) {
       clearTimeout(this._devprayagCalloutTimer);
     }
@@ -954,21 +969,26 @@ class GangaExplorerApp {
     this.camCtrl.update(dt);
     this.rivers.update(elapsed, this.camera);
 
-    // For Gangotri-Rishikesh tour: trigger Devprayag callout ONLY after camera settles AND Devprayag is on screen
+    // For Gangotri-Rishikesh & Rishikesh-Haridwar tours: trigger stop callout ONLY after camera stops AND place is on screen
     const fl = this.camCtrl.flight;
-    if (
-      this.reachData?.region?.tour?.waitForDevprayagOnScreen &&
+    const waitStopOnScreen = Boolean(
+      this.reachData?.region?.tour?.waitForDevprayagOnScreen ||
+        this.reachData?.region?.tour?.waitForStopCalloutOnScreen
+    );
+    const activeCalloutStop =
       fl.mode === "tour" &&
       fl.playing &&
-      fl.pausingAtStop?.id === "devprayag" &&
-      !this._devprayagCalloutShownForStop
-    ) {
+      fl.pausingAtStop &&
+      (fl.pausingAtStop.id === "devprayag" || Boolean(fl.pausingAtStop.callout))
+        ? fl.pausingAtStop
+        : null;
+    if (waitStopOnScreen && activeCalloutStop && !this._devprayagCalloutShownForStop) {
       const pauseElapsed = (fl.currentPauseTotalSec || fl.pauseTotalSec) - fl.pauseRemainingSec;
-      if (pauseElapsed >= 1.05 && fl.pausingAtStop.worldTarget) {
-        const ndc = fl.pausingAtStop.worldTarget.clone().project(this.camera);
+      if (pauseElapsed >= 1.05 && activeCalloutStop.worldTarget) {
+        const ndc = activeCalloutStop.worldTarget.clone().project(this.camera);
         if (Math.abs(ndc.x) < 0.85 && Math.abs(ndc.y) < 0.85 && ndc.z > -1.0 && ndc.z < 1.0) {
           this._devprayagCalloutShownForStop = true;
-          this._showDevprayagCallout(5000);
+          this._showDevprayagCallout(5000, activeCalloutStop.callout || null);
         }
       }
     }

@@ -343,7 +343,16 @@ export class LabelSystem {
     const effectiveGlobalTier = Math.min(4, globalMaxTier + filterTierBonus);
     const distMultiplier = this.activeCategory === "all" ? 1.0 : 1.85;
 
-    const safeTop = this._cachedSafeTop;
+    let safeTop = this._cachedSafeTop;
+    const activeCallout =
+      document.getElementById("devprayag-callout") || document.getElementById("river-end-callout");
+    for (const cid of ["devprayag-callout", "river-end-callout"]) {
+      const cel = document.getElementById(cid);
+      if (cel && !cel.classList.contains("hidden")) {
+        const cr = cel.getBoundingClientRect();
+        if (cr.height > 0) safeTop = Math.max(safeTop, Math.ceil(cr.bottom) + 6);
+      }
+    }
     const safeBottom = viewportH - this._cachedSafeBottomPad;
     const safeLeft = 10;
     const safeRight = viewportW - 10;

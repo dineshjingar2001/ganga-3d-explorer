@@ -68,6 +68,7 @@ export class RiverSystem {
     }
 
     this._buildWaterBodies();
+    this._buildBarrageStructures();
     this._buildGlacierOutline();
     this._buildConfluenceBeacons();
   }
@@ -487,6 +488,153 @@ export class RiverSystem {
       `,
     });
 
+    const drapedRiverMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: this.uniforms.uTime,
+        uCamPos: this.uniforms.uCamPos,
+      },
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -3,
+      polygonOffsetUnits: -3,
+      side: THREE.DoubleSide,
+      vertexShader: /* glsl */ `
+        varying vec3 vWorldPos;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform float uTime;
+        uniform vec3 uCamPos;
+        varying vec3 vWorldPos;
+
+        float hash21(vec2 p) {
+          p = fract(p * vec2(123.34, 456.21));
+          p += dot(p, p + 45.32);
+          return fract(p.x * p.y);
+        }
+        float vnoise(vec2 p) {
+          vec2 i = floor(p), f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+            mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x),
+            f.y
+          );
+        }
+
+        void main() {
+          // Animated downstream SW current along Rishikesh -> Haridwar braided channels
+          vec2 flowDir = normalize(vec2(-0.62, 0.78));
+          vec2 p = vWorldPos.xz * 0.0042 - flowDir * uTime * 0.42;
+          float n1 = vnoise(p * 1.4);
+          float n2 = vnoise(p * 3.1 + vec2(11.4, -7.2) + flowDir * uTime * 0.18);
+          float ripple = 0.58 * n1 + 0.42 * n2;
+
+          vec3 N = normalize(vec3((n1 - 0.5) * 0.16, 1.0, (n2 - 0.5) * 0.16));
+          vec3 V = normalize(uCamPos - vWorldPos);
+          float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+
+          // Luminous Himalayan river-water palette (clear turquoise-aqua to sunlit silver-teal)
+          vec3 baseAqua = vec3(0.09, 0.52, 0.62);
+          vec3 sunlitTeal = vec3(0.24, 0.76, 0.84);
+          vec3 silverSheen = vec3(0.76, 0.94, 0.98);
+
+          vec3 col = mix(baseAqua, sunlitTeal, 0.35 + 0.55 * ripple);
+          col = mix(col, silverSheen, fresnel * 0.48);
+
+          vec3 L = normalize(vec3(-0.08, 0.94, 0.33));
+          vec3 H = normalize(L + V);
+          float spec = pow(max(dot(N, H), 0.0), 56.0) * (0.22 + 0.28 * ripple);
+          col += vec3(0.92, 0.98, 1.0) * spec;
+
+          gl_FragColor = vec4(col, 0.88);
+        }
+      `,
+    });
+
+    const subdivideAndDrape = (srcGeom, maxEdgeM = 135.0, liftM = 5.5) => {
+      const posAttr = srcGeom.getAttribute("position");
+      const idxAttr = srcGeom.getIndex();
+      let verts = [];
+      for (let i = 0; i < posAttr.count; i++) {
+        verts.push([posAttr.getX(i), posAttr.getZ(i)]);
+      }
+      let tris = [];
+      if (idxAttr) {
+        for (let i = 0; i < idxAttr.count; i += 3) {
+          tris.push([idxAttr.getX(i), idxAttr.getX(i + 1), idxAttr.getX(i + 2)]);
+        }
+      } else {
+        for (let i = 0; i < posAttr.count; i += 3) {
+          tris.push([i, i + 1, i + 2]);
+        }
+      }
+
+      // 3-pass longest-edge midpoint subdivision so large braided polygons hug terrain smoothly
+      for (let pass = 0; pass < 3; pass++) {
+        const nextTris = [];
+        const midCache = new Map();
+        const getMid = (a, b) => {
+          const key = a < b ? `${a}_${b}` : `${b}_${a}`;
+          if (midCache.has(key)) return midCache.get(key);
+          const idx = verts.length;
+          verts.push([(verts[a][0] + verts[b][0]) * 0.5, (verts[a][1] + verts[b][1]) * 0.5]);
+          midCache.set(key, idx);
+          return idx;
+        };
+        let splitAny = false;
+        for (const [i0, i1, i2] of tris) {
+          const d01 = Math.hypot(verts[i1][0] - verts[i0][0], verts[i1][1] - verts[i0][1]);
+          const d12 = Math.hypot(verts[i2][0] - verts[i1][0], verts[i2][1] - verts[i1][1]);
+          const d20 = Math.hypot(verts[i0][0] - verts[i2][0], verts[i0][1] - verts[i2][1]);
+          const maxD = Math.max(d01, d12, d20);
+          if (maxD > maxEdgeM) {
+            splitAny = true;
+            if (d01 >= d12 && d01 >= d20) {
+              const m = getMid(i0, i1);
+              nextTris.push([i0, m, i2], [m, i1, i2]);
+            } else if (d12 >= d01 && d12 >= d20) {
+              const m = getMid(i1, i2);
+              nextTris.push([i0, i1, m], [i0, m, i2]);
+            } else {
+              const m = getMid(i2, i0);
+              nextTris.push([i0, i1, m], [m, i1, i2]);
+            }
+          } else {
+            nextTris.push([i0, i1, i2]);
+          }
+        }
+        tris = nextTris;
+        if (!splitAny) break;
+      }
+
+      const outPos = new Float32Array(verts.length * 3);
+      for (let i = 0; i < verts.length; i++) {
+        const x = verts[i][0];
+        const z = verts[i][1];
+        const y = this.terrain.sampleMeshHeight(x, z, true) + liftM;
+        outPos[i * 3] = x;
+        outPos[i * 3 + 1] = y;
+        outPos[i * 3 + 2] = z;
+      }
+      const outIdx = new Uint32Array(tris.length * 3);
+      for (let i = 0; i < tris.length; i++) {
+        outIdx[i * 3] = tris[i][0];
+        outIdx[i * 3 + 1] = tris[i][1];
+        outIdx[i * 3 + 2] = tris[i][2];
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.BufferAttribute(outPos, 3));
+      g.setIndex(new THREE.BufferAttribute(outIdx, 1));
+      g.computeBoundingSphere();
+      return g;
+    };
+
     for (const wb of list) {
       const pts = wb.points;
       if (!pts || pts.length < 4) continue;
@@ -499,15 +647,111 @@ export class RiverSystem {
       }
       shape.closePath();
 
-      const geom = new THREE.ShapeGeometry(shape, 1);
-      geom.rotateX(-Math.PI / 2);
-      const ySurf = wb.elevationM * vScale + 5.5;
-      geom.translate(0, ySurf, 0);
-      geom.computeBoundingSphere();
+      // Add real OSM braided island cutouts as Shape holes
+      if (Array.isArray(wb.holes) && wb.holes.length) {
+        for (const hole of wb.holes) {
+          if (!hole || hole.length < 4) continue;
+          const hPath = new THREE.Path();
+          for (let i = 0; i < hole.length; i++) {
+            const { x, z } = this.projector.lonLatToXZ(hole[i][0], hole[i][1]);
+            if (i === 0) hPath.moveTo(x, -z);
+            else hPath.lineTo(x, -z);
+          }
+          hPath.closePath();
+          shape.holes.push(hPath);
+        }
+      }
 
-      const mesh = new THREE.Mesh(geom, waterMat);
-      mesh.renderOrder = 2;
-      this.group.add(mesh);
+      const rawGeom = new THREE.ShapeGeometry(shape, 1);
+      rawGeom.rotateX(-Math.PI / 2);
+
+      if (wb.mode === "draped") {
+        const drapedGeom = subdivideAndDrape(rawGeom, 135.0, wb.kind === "canal" ? 6.2 : 5.4);
+        rawGeom.dispose();
+        const mesh = new THREE.Mesh(drapedGeom, drapedRiverMat);
+        mesh.renderOrder = 2;
+        this.group.add(mesh);
+      } else {
+        const ySurf = wb.elevationM * vScale + 5.5;
+        rawGeom.translate(0, ySurf, 0);
+        rawGeom.computeBoundingSphere();
+        const mesh = new THREE.Mesh(rawGeom, waterMat);
+        mesh.renderOrder = 2;
+        this.group.add(mesh);
+      }
+    }
+  }
+
+  _buildBarrageStructures() {
+    const structs = this.riversData.structures || [];
+    if (!structs.length) return;
+
+    const deckMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide });
+    const wallMat = new THREE.MeshBasicMaterial({ color: 0x334155, side: THREE.DoubleSide });
+
+    for (const st of structs) {
+      const pts = st.points;
+      if (!pts || pts.length < 2) continue;
+      const halfW = 16.0;
+      const heightM = 18.0;
+
+      const worldPts = pts.map((p) => {
+        const { x, z } = this.projector.lonLatToXZ(p[0], p[1]);
+        const y = this.terrain.sampleMeshHeight(x, z, true);
+        return { x, y, z };
+      });
+
+      const topPos = [];
+      const topIdx = [];
+      const sidePos = [];
+      const sideIdx = [];
+
+      for (let i = 0; i < worldPts.length; i++) {
+        const curr = worldPts[i];
+        const prev = worldPts[Math.max(0, i - 1)];
+        const next = worldPts[Math.min(worldPts.length - 1, i + 1)];
+        let tx = next.x - prev.x;
+        let tz = next.z - prev.z;
+        const tl = Math.hypot(tx, tz) || 1.0;
+        tx /= tl;
+        tz /= tl;
+        const px = -tz;
+        const pz = tx;
+
+        const yTop = curr.y + heightM;
+        const yBot = curr.y - 4.0;
+        const lx = curr.x - px * halfW;
+        const lz = curr.z - pz * halfW;
+        const rx = curr.x + px * halfW;
+        const rz = curr.z + pz * halfW;
+
+        topPos.push(lx, yTop, lz, rx, yTop, rz);
+        sidePos.push(lx, yTop, lz, lx, yBot, lz, rx, yTop, rz, rx, yBot, rz);
+
+        if (i < worldPts.length - 1) {
+          const b0 = i * 2;
+          const b1 = (i + 1) * 2;
+          topIdx.push(b0, b1, b0 + 1, b0 + 1, b1, b1 + 1);
+          const s0 = i * 4;
+          const s1 = (i + 1) * 4;
+          sideIdx.push(s0, s1, s0 + 1, s0 + 1, s1, s1 + 1);
+          sideIdx.push(s0 + 2, s0 + 3, s1 + 2, s0 + 3, s1 + 3, s1 + 2);
+        }
+      }
+
+      const topGeom = new THREE.BufferGeometry();
+      topGeom.setAttribute("position", new THREE.Float32BufferAttribute(topPos, 3));
+      topGeom.setIndex(topIdx);
+      const topMesh = new THREE.Mesh(topGeom, deckMat);
+      topMesh.renderOrder = 5;
+      this.group.add(topMesh);
+
+      const sideGeom = new THREE.BufferGeometry();
+      sideGeom.setAttribute("position", new THREE.Float32BufferAttribute(sidePos, 3));
+      sideGeom.setIndex(sideIdx);
+      const sideMesh = new THREE.Mesh(sideGeom, wallMat);
+      sideMesh.renderOrder = 4;
+      this.group.add(sideMesh);
     }
   }
 
