@@ -363,6 +363,9 @@ class GangaExplorerApp {
         for (const el of bar.querySelectorAll(".bookmark-btn")) el.classList.remove("active");
         btn.classList.add("active");
         this.camCtrl.flyToBookmark(bm, false);
+        if (this.labels) {
+          this.labels.setActiveTourStop(bm.id === "overview" ? null : bm.id, bm.id === "overview" ? null : bm.label);
+        }
         // Sync bottom elevation profile slider if bookmark corresponds to a Prayag / confluence or milestone
         const conf = this._findConfluenceById(bm.id);
         if (conf) {
@@ -403,7 +406,7 @@ class GangaExplorerApp {
     list.appendChild(noteCard);
 
     // Show exact river lengths on this map, explicitly marking edge-cut rivers as "shown on this map"
-    const mainRivers = (this.reachData.rivers.rivers || []).filter((r) => r.role !== "tributary");
+    const mainRivers = (this.reachData.rivers.rivers || []).filter((r) => !r.hidden && r.role !== "tributary");
     if (mainRivers.length) {
       const riverCard = document.createElement("div");
       riverCard.className = "credit-item";
@@ -920,7 +923,11 @@ class GangaExplorerApp {
     document.getElementById("flight-ele").textContent = `${Math.round(tele.eleM).toLocaleString()} m`;
     document.getElementById("flight-stage").textContent = tele.stage;
     if (this.labels) {
-      this.labels.setActiveTourStop(tele.activePrayagId);
+      if (tele.activePrayagId || tele.activeStopName) {
+        this.labels.setActiveTourStop(tele.activePrayagId, tele.activeStopName);
+      } else if (this.camCtrl.flight.playing) {
+        this.labels.setActiveTourStop(null, null);
+      }
     }
   }
 

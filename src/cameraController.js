@@ -82,6 +82,7 @@ export class CameraController {
       orbitDriftRad: 0.0,
       focusedConfluence: null,
       riverFlightCompleted: false,
+      canResumeRiverFlight: false,
     };
 
     this.buildRiverFlightPath();
@@ -235,6 +236,7 @@ export class CameraController {
     this.flight.pausingAtStop = null;
     this.flight.focusedConfluence = null;
     this.flight.riverFlightCompleted = false;
+    this.flight.canResumeRiverFlight = false;
     this.flight.pauseRemainingSec = 0;
     if (restart || this.flight.progress >= 0.96) {
       this.flight.progress = 0.0;
@@ -260,6 +262,7 @@ export class CameraController {
     this.flight.pausingAtStop = null;
     this.flight.focusedConfluence = null;
     this.flight.riverFlightCompleted = false;
+    this.flight.canResumeRiverFlight = false;
     this.flight.pauseRemainingSec = 0;
     this.flight.orbitDriftRad = 0;
 
@@ -303,7 +306,10 @@ export class CameraController {
   }
 
   pauseRiverFlight() {
+    const wasPlayingRiver = this.flight.playing && this.flight.mode === "river";
     this.flight.playing = false;
+    this.flight.canResumeRiverFlight =
+      wasPlayingRiver && !this.flight.riverFlightCompleted && this.flight.progress < 0.96;
     this.onFlightStateChange(this.flight);
   }
 
@@ -311,7 +317,9 @@ export class CameraController {
     if (this.flight.playing && this.flight.mode === "river") {
       this.pauseRiverFlight();
     } else {
-      this.startRiverFlight(false);
+      // Only resume if Fly the River itself was paused; after any tour ends/stops, start fresh from 0 km
+      const shouldRestart = !this.flight.canResumeRiverFlight || this.flight.mode !== "river";
+      this.startRiverFlight(shouldRestart);
     }
   }
 
@@ -322,6 +330,7 @@ export class CameraController {
     this.flight.focusedConfluence = null;
     this.flight.pauseRemainingSec = 0;
     this.flight.progress = THREE.MathUtils.clamp(progress01, 0.0, 1.0);
+    this.flight.canResumeRiverFlight = this.flight.mode === "river" && this.flight.progress < 0.96;
     if (this.flight.mode === "tour" && this.flight.tourStops.length) {
       const idx = this.flight.tourStops.findIndex((s) => s.t >= this.flight.progress - 0.001);
       this.flight.nextStopIdx = idx === -1 ? this.flight.tourStops.length : idx;
@@ -391,12 +400,15 @@ export class CameraController {
       lookPos.lerpVectors(baseLook, pausedStop.worldTarget, blend);
     }
 
-    if (clamped > 0.92 && !pausedStop && this.reachData.region.id === "gangotri-rishikesh") {
-      // Gently keep the ending camera framed over the Ganga valley instead of looking off the southern map edge
-      const endBlend = THREE.MathUtils.smoothstep(clamped, 0.92, 1.0);
-      const lookBack = this.flight.lookCurve.getPoint(Math.max(0.0, clamped - 0.035));
-      lookPos.lerp(lookBack, endBlend * 0.75);
-      camPos.y += endBlend * 1150.0;
+    if (clamped > 0.86 && !pausedStop && this.reachData.region.id === "gangotri-rishikesh") {
+      // Smoothly climb and pull back to a wide panoramic view of the Rishikesh–Haridwar valley and Ganga
+      const endBlend = THREE.MathUtils.smoothstep(clamped, 0.86, 1.0);
+      const wideCamXZ = this.projector.lonLatToXZ(78.41, 30.185);
+      const wideLookXZ = this.projector.lonLatToXZ(78.265, 30.065);
+      const wideCamPos = new THREE.Vector3(wideCamXZ.x, 7800.0, wideCamXZ.z);
+      const wideLookPos = new THREE.Vector3(wideLookXZ.x, 420.0, wideLookXZ.z);
+      camPos.lerp(wideCamPos, endBlend);
+      lookPos.lerp(wideLookPos, endBlend);
     }
 
     const minGround = this.terrain.sampleMeshHeight(camPos.x, camPos.z, true) + 270.0;
@@ -437,6 +449,7 @@ export class CameraController {
           this.flight.pauseRemainingSec
         )}s`,
         activePrayagId: ps.id,
+        activeStopName: ps.name,
       };
     }
 
@@ -487,6 +500,7 @@ export class CameraController {
 
   flyToBookmark(bm, immediate = false) {
     this.pauseRiverFlight();
+    this.flight.canResumeRiverFlight = false;
     this.flight.pausingAtStop = null;
     const { x, z } = this.projector.lonLatToXZ(bm.targetLon, bm.targetLat);
     const y = this.terrain.sampleMeshHeight(x, z, true);
@@ -512,6 +526,7 @@ export class CameraController {
 
   flyToWorldPoint(worldPt, desiredDistM = 11000) {
     this.pauseRiverFlight();
+    this.flight.canResumeRiverFlight = false;
     this.flight.pausingAtStop = null;
     const target = worldPt.clone();
 
@@ -568,6 +583,7 @@ export class CameraController {
           this.flight.orbitDriftRad = 0;
           if (finishedLastStop) {
             this.flight.playing = false;
+            this.flight.canResumeRiverFlight = false;
           }
           this.onFlightStateChange(this.flight);
         }
@@ -598,6 +614,7 @@ export class CameraController {
         } else if (nextProgress >= 1.0) {
           this.flight.progress = 1.0;
           this.flight.playing = false;
+          this.flight.canResumeRiverFlight = false;
           this.flight.riverFlightCompleted = this.flight.mode === "river";
           this._applyFlightPose(1.0);
           this.onFlightStateChange(this.flight);

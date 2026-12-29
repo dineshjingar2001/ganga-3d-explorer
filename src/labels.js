@@ -280,8 +280,32 @@ export class LabelSystem {
     this.selectedId = id;
   }
 
-  setActiveTourStop(prayagSlug) {
-    const targetId = prayagSlug ? `prayag-${prayagSlug}` : null;
+  setActiveTourStop(stopSlug, stopName = null) {
+    let targetId = null;
+    if (stopSlug || stopName) {
+      const prayagId = stopSlug ? `prayag-${stopSlug}` : null;
+      const slugLow = stopSlug ? String(stopSlug).toLowerCase() : "";
+      const nameLow = stopName ? String(stopName).toLowerCase() : "";
+      let best = null;
+      for (const item of this.items) {
+        const lm = item.data;
+        if (prayagId && lm.id === prayagId) {
+          best = item;
+          break;
+        }
+        if (slugLow && lm.id && lm.id.toLowerCase() === slugLow) {
+          best = item;
+          break;
+        }
+        const lmNameLow = (lm.name || "").toLowerCase();
+        if ((nameLow && lmNameLow === nameLow) || (slugLow && lmNameLow === slugLow)) {
+          if (!best || lm.tier < best.data.tier || (lm.tier === best.data.tier && lm.priority > best.data.priority)) {
+            best = item;
+          }
+        }
+      }
+      targetId = best ? best.data.id : prayagId;
+    }
     if (this.activeTourStopId === targetId) return;
     this.activeTourStopId = targetId;
     for (const item of this.items) {
@@ -439,6 +463,7 @@ export class LabelSystem {
       const dxOff = isNarrow ? (orbitDistM < 30000 ? 22 : 14) : (orbitDistM < 30000 ? 56 : 26);
       const dyOff = isNarrow ? (orbitDistM < 30000 ? 26 : 16) : (orbitDistM < 30000 ? 42 : 20);
       const clampX = (x) => Math.max(safeLeft, Math.min(x, safeRight - w));
+      const clampY = (y) => Math.max(safeTop, Math.min(y, safeBottom - h));
       const placements = item.isCard
         ? [
             { lx: sx + dxOff, ly: sy - h - dyOff },
@@ -457,6 +482,7 @@ export class LabelSystem {
             { lx: sx - w - 9, ly: sy - h * 0.5 },
             { lx: sx + 9, ly: sy + 6 },
             { lx: sx - w * 0.5, ly: sy + 10 },
+            ...(isPinned ? [{ lx: clampX(sx - w * 0.5), ly: clampY(sy - h - 8) }] : []),
           ];
 
       let chosen = null;

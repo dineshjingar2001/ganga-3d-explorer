@@ -750,10 +750,20 @@ export class TerrainSystem {
           float luminance = dot(satColor, vec3(0.299, 0.587, 0.114));
           vec3 viewDir = normalize(cameraPosition - vWorldPos);
           vec3 halfVec = normalize(uSunDir + viewDir);
-          float snowMask = smoothstep(0.55, 0.82, luminance);
-          float spec = pow(max(dot(N, halfVec), 0.0), 28.0) * snowMask * 0.16;
+          float snowMask = smoothstep(0.45, 0.84, luminance);
+          float spec = pow(max(dot(N, halfVec), 0.0), 32.0) * snowMask * 0.025;
 
-          vec3 lit = satColor * (sunLight + hemiLight) * mix(0.66, 1.08, ao) + spec;
+          // Keep valleys bright while preserving slope/ridge relief on sunlit high-altitude snow
+          vec3 snowSun = vec3(0.96, 0.97, 1.00) * (0.14 + 0.72 * sunNdotL);
+          vec3 snowHemi = mix(vec3(0.16, 0.22, 0.34), vec3(0.26, 0.34, 0.48), skyFill);
+          vec3 combinedLight = mix(sunLight + hemiLight, snowSun + snowHemi, snowMask * 0.85);
+          float aoShade = mix(mix(0.66, 1.08, ao), mix(0.56, 0.96, ao), snowMask);
+
+          vec3 lit = satColor * combinedLight * aoShade + spec;
+
+          // Soft-knee highlight compression above 0.62 so bright Himalayan snow never blows out to flat pure white
+          vec3 over = max(lit - vec3(0.62), vec3(0.0));
+          lit = min(lit, vec3(0.62)) + over / (vec3(1.0) + over * 2.8);
 
           float fogFactor = smoothstep(uFogNear, uFogFar, vCamDist);
           vec3 finalCol = mix(lit, uFogColor, fogFactor * 0.68);

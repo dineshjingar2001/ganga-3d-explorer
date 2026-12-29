@@ -46,6 +46,7 @@ export class RiverSystem {
     const tribSpecs = [];
 
     for (const r of this.riversData.rivers) {
+      if (r.hidden) continue;
       if (r.role === "tributary") {
         tribSpecs.push(r);
       } else {
