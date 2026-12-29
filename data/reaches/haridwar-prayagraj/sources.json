@@ -49,6 +49,6 @@
     }
   ],
   "terrainAdjustmentNote": "Riverbeds slightly adjusted so rivers flow downhill. Terrain height is exaggerated 8x by default on this flat plains map.",
-  "knownDataNote": "Where OpenStreetMap does not have a river water polygon along the Ganga, the real OSM Ganga centreline is drawn at an approximate width (240–380 m) so the river stays unbroken. Garra includes its connected upstream OSM channels (Deoha and Nandhaur Nadi) to the Kumaon foothills; Malin, Solani, Ramganga, Kali (East), and Pandu are drawn to their mapped OSM headwaters inside this map. Upper courses of Yamuna, Tons extend outside this map's bounding box and are labeled 'shown on this map'.",
+  "knownDataNote": "Where OpenStreetMap does not have a river water polygon along the Ganga, the real OSM Ganga centreline is drawn at an approximate width (240–380 m) so the river stays unbroken. Garra includes its connected upstream OSM channels (Deoha and Nandhaur Nadi) to the Kumaon foothills; Malin, Solani, Ramganga, Kali (East), and Pandu are drawn to their mapped OSM headwaters inside this map. Upper courses of Yamuna, Tons extend outside this map's bounding box and are labeled 'shown on this map'. Colours of the Sentinel-2 cloudless image were adjusted in this section to soften a visible edge near Prayagraj.",
   "disclaimerNote": "Educational project. Heights and river paths are approximate. Not for navigation or safety use."
 }
