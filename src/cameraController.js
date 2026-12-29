@@ -80,6 +80,7 @@ export class CameraController {
       pauseEntryLookPos: null,
       orbitDriftRad: 0.0,
       focusedConfluence: null,
+      riverFlightCompleted: false,
     };
 
     this.buildRiverFlightPath();
@@ -232,6 +233,7 @@ export class CameraController {
     this.flight.mode = "river";
     this.flight.pausingAtStop = null;
     this.flight.focusedConfluence = null;
+    this.flight.riverFlightCompleted = false;
     this.flight.pauseRemainingSec = 0;
     if (restart || this.flight.progress >= 0.96) {
       this.flight.progress = 0.0;
@@ -256,6 +258,7 @@ export class CameraController {
     this.flight.mode = "tour";
     this.flight.pausingAtStop = null;
     this.flight.focusedConfluence = null;
+    this.flight.riverFlightCompleted = false;
     this.flight.pauseRemainingSec = 0;
     this.flight.orbitDriftRad = 0;
 
@@ -578,6 +581,7 @@ export class CameraController {
         } else if (nextProgress >= 1.0) {
           this.flight.progress = 1.0;
           this.flight.playing = false;
+          this.flight.riverFlightCompleted = this.flight.mode === "river";
           this._applyFlightPose(1.0);
           this.onFlightStateChange(this.flight);
         } else {

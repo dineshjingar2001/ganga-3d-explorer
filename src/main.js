@@ -222,6 +222,7 @@ class GangaExplorerApp {
       this.reachData,
       (flight) => this._syncFlightButtons(flight)
     );
+    this.camCtrl.controls.addEventListener("start", () => this._hideRiverEndCallout());
 
     const overviewBm = this.reachData.region.cameraBookmarks[0];
     if (overviewBm) {
@@ -450,10 +451,47 @@ class GangaExplorerApp {
       });
     }
 
+    // Fly the River closing callout actions & global button/map-move auto-hide
+    document.getElementById("btn-river-end-again")?.addEventListener("click", () => {
+      this._hideRiverEndCallout();
+      this.camCtrl?.startRiverFlight(true);
+    });
+    document.getElementById("btn-river-end-overview")?.addEventListener("click", () => {
+      this._hideRiverEndCallout();
+      const ov = this.reachData?.region?.cameraBookmarks?.find((b) => b.id === "overview");
+      if (ov && this.camCtrl) {
+        this.camCtrl.flyToBookmark(ov, false);
+        this.camCtrl.flight.focusedConfluence = null;
+        for (const el of document.querySelectorAll("#bookmarks-bar .bookmark-btn")) {
+          el.classList.toggle("active", el.dataset.bmid === "overview");
+        }
+      }
+    });
+    document.addEventListener(
+      "click",
+      (e) => {
+        if (e.target && e.target.closest("button")) {
+          this._hideRiverEndCallout();
+        }
+      },
+      true
+    );
+    window.addEventListener("keydown", (e) => {
+      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
+      if (
+        ["KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Escape"].includes(
+          e.code
+        )
+      ) {
+        this._hideRiverEndCallout();
+      }
+    });
+
     // Elevation Profile Scrubbing
     const profileCanvas = document.getElementById("profile-canvas");
     let draggingProfile = false;
     const scrubFromPointer = (clientX) => {
+      this._hideRiverEndCallout();
       const rect = profileCanvas.getBoundingClientRect();
       const pad = 12;
       const t = (clientX - (rect.left + pad)) / Math.max(1, rect.width - pad * 2);
@@ -745,8 +783,46 @@ class GangaExplorerApp {
       this._hideDevprayagCallout();
     }
 
+    // Show closing callout ONLY when "Fly the River" (mode === "river") reaches the end (not at end of Tour)
+    if (flight.riverFlightCompleted && flight.mode === "river" && !flight.playing) {
+      flight.riverFlightCompleted = false;
+      this._showRiverEndCallout();
+    } else if (flight.playing) {
+      this._hideRiverEndCallout();
+    }
+
     this._updateFlightReadout();
     this.camCtrl.drawElevationProfile(document.getElementById("profile-canvas"));
+  }
+
+  _showRiverEndCallout() {
+    const el = document.getElementById("river-end-callout");
+    const txt = document.getElementById("river-end-text");
+    const btnAgain = document.getElementById("btn-river-end-again");
+    const btnOv = document.getElementById("btn-river-end-overview");
+    if (!el || !txt || !btnAgain || !btnOv) return;
+
+    const hiMsg = "नक्शा यहाँ समाप्त होता है, गंगा आगे ऋषिकेश की ओर बहती है";
+    const enMsg = "The map ends here. The Ganga flows on towards Rishikesh.";
+    if (this.langMode === "hi") {
+      txt.textContent = hiMsg;
+      btnAgain.textContent = "फिर से देखें";
+      btnOv.textContent = "पूरा नक्शा";
+    } else if (this.langMode === "both") {
+      txt.textContent = `${hiMsg} / ${enMsg}`;
+      btnAgain.textContent = "Watch again / फिर से देखें";
+      btnOv.textContent = "Overview / पूरा नक्शा";
+    } else {
+      txt.textContent = enMsg;
+      btnAgain.textContent = "Watch again";
+      btnOv.textContent = "Overview";
+    }
+    el.classList.remove("hidden");
+  }
+
+  _hideRiverEndCallout() {
+    const el = document.getElementById("river-end-callout");
+    if (el) el.classList.add("hidden");
   }
 
   _showDevprayagCallout(durationMs = 5000) {
