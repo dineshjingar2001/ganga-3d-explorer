@@ -488,74 +488,104 @@ export class RiverSystem {
       `,
     });
 
-    const drapedRiverMat = new THREE.ShaderMaterial({
-      uniforms: {
-        uTime: this.uniforms.uTime,
-        uCamPos: this.uniforms.uCamPos,
-      },
-      transparent: true,
-      depthWrite: false,
-      polygonOffset: true,
-      polygonOffsetFactor: -3,
-      polygonOffsetUnits: -3,
-      side: THREE.DoubleSide,
-      vertexShader: /* glsl */ `
-        varying vec3 vWorldPos;
-        void main() {
-          vec4 wp = modelMatrix * vec4(position, 1.0);
-          vWorldPos = wp.xyz;
-          gl_Position = projectionMatrix * viewMatrix * wp;
-        }
-      `,
-      fragmentShader: /* glsl */ `
-        uniform float uTime;
-        uniform vec3 uCamPos;
-        varying vec3 vWorldPos;
+    const createDrapedWaterMat = (baseCol, sunlitCol, sheenCol, alphaVal, writeDepth) =>
+      new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: this.uniforms.uTime,
+          uCamPos: this.uniforms.uCamPos,
+          uBaseCol: { value: new THREE.Color(...baseCol) },
+          uSunlitCol: { value: new THREE.Color(...sunlitCol) },
+          uSheenCol: { value: new THREE.Color(...sheenCol) },
+          uAlpha: { value: alphaVal },
+        },
+        transparent: true,
+        depthWrite: writeDepth,
+        depthTest: true,
+        polygonOffset: true,
+        polygonOffsetFactor: -3,
+        polygonOffsetUnits: -3,
+        side: THREE.DoubleSide,
+        vertexShader: /* glsl */ `
+          varying vec3 vWorldPos;
+          void main() {
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWorldPos = wp.xyz;
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform float uTime;
+          uniform vec3 uCamPos;
+          uniform vec3 uBaseCol;
+          uniform vec3 uSunlitCol;
+          uniform vec3 uSheenCol;
+          uniform float uAlpha;
+          varying vec3 vWorldPos;
 
-        float hash21(vec2 p) {
-          p = fract(p * vec2(123.34, 456.21));
-          p += dot(p, p + 45.32);
-          return fract(p.x * p.y);
-        }
-        float vnoise(vec2 p) {
-          vec2 i = floor(p), f = fract(p);
-          f = f * f * (3.0 - 2.0 * f);
-          return mix(
-            mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
-            mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x),
-            f.y
-          );
-        }
+          float hash21(vec2 p) {
+            p = fract(p * vec2(123.34, 456.21));
+            p += dot(p, p + 45.32);
+            return fract(p.x * p.y);
+          }
+          float vnoise(vec2 p) {
+            vec2 i = floor(p), f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            return mix(
+              mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+              mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x),
+              f.y
+            );
+          }
 
-        void main() {
-          // Animated downstream SW current along Rishikesh -> Haridwar braided channels
-          vec2 flowDir = normalize(vec2(-0.62, 0.78));
-          vec2 p = vWorldPos.xz * 0.0042 - flowDir * uTime * 0.42;
-          float n1 = vnoise(p * 1.4);
-          float n2 = vnoise(p * 3.1 + vec2(11.4, -7.2) + flowDir * uTime * 0.18);
-          float ripple = 0.58 * n1 + 0.42 * n2;
+          void main() {
+            // Animated downstream SW current along Rishikesh -> Haridwar channels
+            vec2 flowDir = normalize(vec2(-0.62, 0.78));
+            vec2 p = vWorldPos.xz * 0.0042 - flowDir * uTime * 0.42;
+            float n1 = vnoise(p * 1.4);
+            float n2 = vnoise(p * 3.1 + vec2(11.4, -7.2) + flowDir * uTime * 0.18);
+            float ripple = 0.58 * n1 + 0.42 * n2;
 
-          vec3 N = normalize(vec3((n1 - 0.5) * 0.16, 1.0, (n2 - 0.5) * 0.16));
-          vec3 V = normalize(uCamPos - vWorldPos);
-          float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+            vec3 N = normalize(vec3((n1 - 0.5) * 0.15, 1.0, (n2 - 0.5) * 0.15));
+            vec3 V = normalize(uCamPos - vWorldPos);
+            float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
 
-          // Luminous Himalayan river-water palette (clear turquoise-aqua to sunlit silver-teal)
-          vec3 baseAqua = vec3(0.09, 0.52, 0.62);
-          vec3 sunlitTeal = vec3(0.24, 0.76, 0.84);
-          vec3 silverSheen = vec3(0.76, 0.94, 0.98);
+            vec3 col = mix(uBaseCol, uSunlitCol, 0.34 + 0.56 * ripple);
+            col = mix(col, uSheenCol, fresnel * 0.42);
 
-          vec3 col = mix(baseAqua, sunlitTeal, 0.35 + 0.55 * ripple);
-          col = mix(col, silverSheen, fresnel * 0.48);
+            vec3 L = normalize(vec3(-0.08, 0.94, 0.33));
+            vec3 H = normalize(L + V);
+            float spec = pow(max(dot(N, H), 0.0), 56.0) * (0.18 + 0.24 * ripple);
+            col += vec3(0.96, 0.98, 1.0) * spec;
 
-          vec3 L = normalize(vec3(-0.08, 0.94, 0.33));
-          vec3 H = normalize(L + V);
-          float spec = pow(max(dot(N, H), 0.0), 56.0) * (0.22 + 0.28 * ripple);
-          col += vec3(0.92, 0.98, 1.0) * spec;
+            gl_FragColor = vec4(col, uAlpha);
+          }
+        `,
+      });
 
-          gl_FragColor = vec4(col, 0.88);
-        }
-      `,
-    });
+    // Ganga river polygons: pale silver-white (matches Ganga white identity across all sections)
+    const drapedRiverMat = createDrapedWaterMat(
+      [0.74, 0.80, 0.87],
+      [0.90, 0.94, 0.98],
+      [0.98, 0.99, 1.0],
+      0.92,
+      true
+    );
+    // Approximate-width OSM centreline fill ribbons: identical shader, depth-clipped flush at OSM polygon edges
+    const drapedRiverFillMat = createDrapedWaterMat(
+      [0.74, 0.80, 0.87],
+      [0.90, 0.94, 0.98],
+      [0.98, 0.99, 1.0],
+      0.92,
+      false
+    );
+    // Canals (Upper Ganga Canal polygons): clear flowing blue matching canal ribbons & legend
+    const drapedCanalMat = createDrapedWaterMat(
+      [0.10, 0.46, 0.84],
+      [0.24, 0.72, 0.98],
+      [0.76, 0.92, 1.0],
+      0.90,
+      false
+    );
 
     const subdivideAndDrape = (srcGeom, maxEdgeM = 135.0, liftM = 5.5) => {
       const posAttr = srcGeom.getAttribute("position");
@@ -635,7 +665,57 @@ export class RiverSystem {
       return g;
     };
 
+    const buildCenterlineStripGeom = (centerlineLL, halfWidthM = 38.0, liftM = 4.6) => {
+      const worldPts = centerlineLL.map((p) => this.projector.lonLatToXZ(p[0], p[1]));
+      const n = worldPts.length;
+      if (n < 2) return null;
+      const pos = [];
+      const idx = [];
+      for (let i = 0; i < n; i++) {
+        const curr = worldPts[i];
+        const prev = worldPts[Math.max(0, i - 1)];
+        const next = worldPts[Math.min(n - 1, i + 1)];
+        let tx = next.x - prev.x;
+        let tz = next.z - prev.z;
+        const tl = Math.hypot(tx, tz) || 1.0;
+        tx /= tl;
+        tz /= tl;
+        const px = -tz;
+        const pz = tx;
+        const lx = curr.x - px * halfWidthM;
+        const lz = curr.z - pz * halfWidthM;
+        const rx = curr.x + px * halfWidthM;
+        const rz = curr.z + pz * halfWidthM;
+        const yL = this.terrain.sampleMeshHeight(lx, lz, true) + liftM;
+        const yC = this.terrain.sampleMeshHeight(curr.x, curr.z, true) + liftM;
+        const yR = this.terrain.sampleMeshHeight(rx, rz, true) + liftM;
+        pos.push(lx, yL, lz, curr.x, yC, curr.z, rx, yR, rz);
+        if (i < n - 1) {
+          const b0 = i * 3;
+          const b1 = (i + 1) * 3;
+          idx.push(b0, b1, b0 + 1, b0 + 1, b1, b1 + 1);
+          idx.push(b0 + 1, b1 + 1, b0 + 2, b0 + 2, b1 + 1, b1 + 2);
+        }
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      g.setIndex(idx);
+      g.computeBoundingSphere();
+      return g;
+    };
+
     for (const wb of list) {
+      if (wb.mode === "draped" && wb.approximateWidth && Array.isArray(wb.centerline) && wb.centerline.length >= 2) {
+        const halfW = (wb.widthMeters || 76) * 0.5;
+        const stripGeom = buildCenterlineStripGeom(wb.centerline, halfW, 4.6);
+        if (stripGeom) {
+          const mesh = new THREE.Mesh(stripGeom, drapedRiverFillMat);
+          mesh.renderOrder = 3;
+          this.group.add(mesh);
+        }
+        continue;
+      }
+
       const pts = wb.points;
       if (!pts || pts.length < 4) continue;
       const shape = new THREE.Shape();
@@ -666,10 +746,15 @@ export class RiverSystem {
       rawGeom.rotateX(-Math.PI / 2);
 
       if (wb.mode === "draped") {
-        const drapedGeom = subdivideAndDrape(rawGeom, 135.0, wb.kind === "canal" ? 6.2 : 5.4);
+        const isFill = Boolean(wb.approximateWidth);
+        const isCanal = wb.kind === "canal";
+        const liftM = isCanal ? 6.4 : isFill ? 4.6 : 5.6;
+        const maxEdge = isFill ? 90.0 : 135.0;
+        const drapedGeom = subdivideAndDrape(rawGeom, maxEdge, liftM);
         rawGeom.dispose();
-        const mesh = new THREE.Mesh(drapedGeom, drapedRiverMat);
-        mesh.renderOrder = 2;
+        const mat = isCanal ? drapedCanalMat : isFill ? drapedRiverFillMat : drapedRiverMat;
+        const mesh = new THREE.Mesh(drapedGeom, mat);
+        mesh.renderOrder = isCanal ? 3 : isFill ? 3 : 2;
         this.group.add(mesh);
       } else {
         const ySurf = wb.elevationM * vScale + 5.5;

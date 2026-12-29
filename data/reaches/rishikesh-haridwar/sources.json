@@ -24,7 +24,7 @@
       "category": "Braided Ganga Channels, Canals & Barrages",
       "title": "OpenStreetMap Waterway Relations, Water Polygons & Barrages (Overpass API)",
       "provider": "OpenStreetMap Contributors",
-      "resolution": "Real OSM Ganga path (rel 1236345), real-width braided water polygons with island cutouts, Upper Ganga Canal (way 1006239708), Chila Power Channel (way 27283175), Pashulok Barrage (way 310087270) & Bhimgoda Barrage (way 165966636)",
+      "resolution": "Real OSM Ganga path (rel 1236345), real-width braided water polygons with island cutouts (and ~76 m approximate-width OSM centreline ribbon where OSM lacks a water polygon at km 27.4–28.8 & km 30.0–38.6), Upper Ganga Canal (way 1006239708), Chila Power Channel (way 27283175), Pashulok Barrage (way 310087270) & Bhimgoda Barrage (way 165966636)",
       "url": "https://www.openstreetmap.org/copyright",
       "attribution": "© OpenStreetMap contributors (ODbL 1.0).",
       "license": "Open Data Commons Open Database License (ODbL 1.0)"
@@ -49,5 +49,6 @@
     }
   ],
   "terrainAdjustmentNote": "Riverbeds slightly adjusted so rivers flow downhill.",
+  "knownDataNote": "Where OpenStreetMap does not have a river water polygon along the main Ganga (km 27.4–28.8, km 30.0–38.6), the real OSM Ganga centreline is drawn at an approximate width of about 75 m so the river stays unbroken.",
   "disclaimerNote": "Educational project. Heights and river paths are approximate. Not for navigation or safety use."
 }

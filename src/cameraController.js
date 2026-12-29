@@ -750,9 +750,10 @@ export class CameraController {
     const isNarrow = w / dpr < 560;
     ctx.font = `${Math.round((isNarrow ? 8.5 : 9.5) * dpr)}px Inter, Segoe UI, sans-serif`;
     ctx.textBaseline = "bottom";
-    let lastLabelRight = -Infinity;
     const labelGap = (isNarrow ? 8 : 6) * dpr;
 
+    // Draw milestone tick lines first, and prepare label boxes
+    const candidates = [];
     for (let i = 0; i < this.milestones.length; i++) {
       const m = this.milestones[i];
       const mx = xOfKm(Math.min(m.km, maxKm));
@@ -765,6 +766,8 @@ export class CameraController {
       ctx.lineTo(mx, padT + plotH);
       ctx.stroke();
 
+      if (isNarrow && m.hideOnNarrow) continue;
+
       const displayLabel =
         isNarrow && m.label === "Tehri Dam"
           ? "Tehri"
@@ -775,7 +778,7 @@ export class CameraController {
       let align = "center";
       let leftX = mx - textW / 2;
       let rightX = mx + textW / 2;
-      if (i === 0) {
+      if (i === 0 && !m.priority) {
         align = "left";
         leftX = mx;
         rightX = mx + textW;
@@ -787,14 +790,61 @@ export class CameraController {
         align = "right";
         leftX = w - padR - textW;
         rightX = w - padR;
+      } else if (leftX < padL) {
+        align = "left";
+        leftX = padL;
+        rightX = padL + textW;
       }
+      candidates.push({
+        i,
+        m,
+        mx,
+        col,
+        displayLabel,
+        align,
+        leftX,
+        rightX,
+        priority: m.priority || 0,
+      });
+    }
 
-      const reqGap = m.isPrayag && isNarrow ? 3 * dpr : labelGap;
-      if (leftX >= lastLabelRight + reqGap && rightX <= w - padR + 2 * dpr) {
-        ctx.fillStyle = m.isPrayag ? col : "rgba(205, 224, 244, 0.78)";
-        ctx.textAlign = align;
-        ctx.fillText(displayLabel, align === "right" && rightX === w - padR ? w - padR : mx, h - 1 * dpr);
-        lastLabelRight = rightX;
+    const hasExplicitPriority = candidates.some((c) => c.priority > 0);
+    if (hasExplicitPriority) {
+      // Priority-first placement guarantees key cities (e.g. Rishikesh & Haridwar on 390px phone) never get crowded out
+      const ordered = [...candidates].sort((a, b) => b.priority - a.priority || a.i - b.i);
+      const placed = [];
+      for (const c of ordered) {
+        const reqGap = c.m.isPrayag && isNarrow ? 4 * dpr : labelGap;
+        const collides = placed.some(
+          (p) => !(c.rightX + reqGap <= p.leftX || c.leftX >= p.rightX + reqGap)
+        );
+        if (!collides && c.rightX <= w - padR + 2 * dpr) {
+          ctx.fillStyle = c.m.isPrayag ? c.col : "rgba(205, 224, 244, 0.78)";
+          ctx.textAlign = c.align;
+          const drawX =
+            c.align === "right" && c.rightX === w - padR
+              ? w - padR
+              : c.align === "left" && c.leftX === padL
+              ? padL
+              : c.mx;
+          ctx.fillText(c.displayLabel, drawX, h - 1 * dpr);
+          placed.push(c);
+        }
+      }
+    } else {
+      let lastLabelRight = -Infinity;
+      for (const c of candidates) {
+        const reqGap = c.m.isPrayag && isNarrow ? 3 * dpr : labelGap;
+        if (c.leftX >= lastLabelRight + reqGap && c.rightX <= w - padR + 2 * dpr) {
+          ctx.fillStyle = c.m.isPrayag ? c.col : "rgba(205, 224, 244, 0.78)";
+          ctx.textAlign = c.align;
+          ctx.fillText(
+            c.displayLabel,
+            c.align === "right" && c.rightX === w - padR ? w - padR : c.mx,
+            h - 1 * dpr
+          );
+          lastLabelRight = c.rightX;
+        }
       }
     }
 
