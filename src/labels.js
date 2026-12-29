@@ -212,7 +212,9 @@ export class LabelSystem {
 
   _createStandardPillElement(lm) {
     const pill = document.createElement("div");
-    pill.className = `map-label tier-${lm.tier} cat-${lm.category}`;
+    pill.className = lm.isGangaBanner
+      ? `map-label tier-1 cat-confluence ganga-river-banner`
+      : `map-label tier-${lm.tier} cat-${lm.category}`;
     pill.style.transform = "translate3d(-9999px, -9999px, 0)";
     pill.style.opacity = "0";
     pill.style.visibility = "hidden";
@@ -224,11 +226,11 @@ export class LabelSystem {
     pill.innerHTML = "";
     const iconSpan = document.createElement("span");
     iconSpan.className = "lbl-icon";
-    iconSpan.textContent = CATEGORY_ICONS[lm.category] || "\u25CF";
+    iconSpan.textContent = lm.isGangaBanner ? "\u2248" : CATEGORY_ICONS[lm.category] || "\u25CF";
     pill.appendChild(iconSpan);
 
     const nameSpan = document.createElement("span");
-    nameSpan.textContent = this._formatName(lm.name, lm.nameHi);
+    nameSpan.textContent = lm.isGangaBanner ? lm.name : this._formatName(lm.name, lm.nameHi);
     pill.appendChild(nameSpan);
 
     if (lm.category === "peak" || lm.subtype === "river_source") {

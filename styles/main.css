@@ -124,6 +124,43 @@ html, body {
   color: var(--accent-gold);
 }
 
+.map-label.ganga-river-banner {
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  padding: 5px 13px;
+  background: linear-gradient(135deg, rgba(12, 24, 44, 0.94), rgba(14, 38, 58, 0.94));
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.42), 0 3px 12px rgba(0, 0, 0, 0.72);
+}
+
+.map-label.ganga-river-banner .lbl-icon {
+  color: #ffffff;
+  font-size: 12px;
+}
+
+/* Devprayag Tour 5-second Callout */
+.devprayag-callout {
+  position: fixed;
+  top: 112px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 26;
+  max-width: min(92vw, 680px);
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(13, 27, 48, 0.96), rgba(17, 42, 60, 0.96));
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65), 0 0 20px rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
 .map-label.cat-place.tier-1 {
   background: rgba(12, 23, 40, 0.9);
   border-color: rgba(255, 255, 255, 0.45);
@@ -1423,5 +1460,18 @@ html, body {
   .map-label {
     font-size: 10px;
     padding: 2px 6px;
+  }
+  .map-label.ganga-river-banner {
+    font-size: 12px;
+    padding: 3px 9px;
+  }
+  .devprayag-callout {
+    top: 142px;
+    left: 10px;
+    right: 10px;
+    transform: none;
+    max-width: none;
+    padding: 8px 12px;
+    font-size: 12px;
   }
 }

@@ -2217,7 +2217,7 @@
     },
     {
       "id": "osm-pp-place-7833155608",
-      "name": "Will Pulna",
+      "name": "Pulna",
       "category": "place",
       "subtype": "village",
       "tier": 3,
@@ -3598,7 +3598,8 @@
       "elevationM": 2082.3,
       "displayElevationM": 2082,
       "osmId": "node/11163148404",
-      "nameHi": null
+      "nameHi": null,
+      "hidden": true
     },
     {
       "id": "osm-pp-place-13266984057",

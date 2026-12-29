@@ -10,14 +10,13 @@
 import * as THREE from "../vendor/three/three.module.min.js";
 import { OrbitControls } from "../vendor/three/OrbitControls.js";
 
-const DEFAULT_GANGOTRI_MILESTONES = [
-  { km: 0.0, label: "Gaumukh" },
-  { km: 19.0, label: "Gangotri" },
-  { km: 43.0, label: "Harsil" },
-  { km: 98.5, label: "Uttarkashi" },
-  { km: 168.0, label: "Tehri Dam" },
-  { km: 209.4, label: "Devprayag", isPrayag: true, color: "#fbbf24" },
-  { km: 271.2, label: "Rishikesh" },
+const DEFAULT_MILESTONES = [
+  { km: 0.0, label: "Satopanth" },
+  { km: 39.1, label: "Vishnuprayag", isPrayag: true, color: "#c084fc" },
+  { km: 85.1, label: "Nandprayag", isPrayag: true, color: "#f472b6" },
+  { km: 100.7, label: "Karnaprayag", isPrayag: true, color: "#facc15" },
+  { km: 133.8, label: "Rudraprayag", isPrayag: true, color: "#fb923c" },
+  { km: 194.2, label: "Devprayag", isPrayag: true, color: "#34d399" },
 ];
 
 export class CameraController {
@@ -52,7 +51,7 @@ export class CameraController {
     this._bindKeyboard();
 
     this.tween = null;
-    this.milestones = reachData.rivers.milestones || DEFAULT_GANGOTRI_MILESTONES;
+    this.milestones = reachData.rivers.milestones || DEFAULT_MILESTONES;
 
     const confluences = reachData.rivers.confluences || [];
     const lastConf = confluences.length ? confluences[confluences.length - 1] : reachData.rivers.confluence;
@@ -567,7 +566,7 @@ export class CameraController {
           const stop = this.flight.tourStops[this.flight.nextStopIdx];
           this.flight.progress = stop.t;
           this.flight.pausingAtStop = stop;
-          this.flight.pauseRemainingSec = this.flight.pauseTotalSec;
+          this.flight.pauseRemainingSec = stop.id === "devprayag" ? 5.0 : this.flight.pauseTotalSec;
           this.flight.pauseEntryCamPos = this.camera.position.clone();
           this.flight.pauseEntryLookPos = this.controls.target.clone();
           this.flight.orbitDriftRad = 0;

@@ -131,6 +131,23 @@
       "nameHiSource": "OSM name:hi"
     },
     {
+      "id": "river-label-ganga",
+      "name": "गंगा / Ganga",
+      "nameHi": "गंगा / Ganga",
+      "category": "confluence",
+      "subtype": "river",
+      "isGangaBanner": true,
+      "tier": 1,
+      "priority": 148,
+      "lon": 78.523131,
+      "lat": 30.066232,
+      "elevationM": 414.5,
+      "displayElevationM": 415,
+      "subtitle": "Formed at Devprayag by Alaknanda + Bhagirathi",
+      "osmId": "relation/1236345",
+      "joiningColor": "#ffffff"
+    },
+    {
       "id": "osm-pp-dgt-node-342104576",
       "name": "Badrinath Temple",
       "category": "temple",

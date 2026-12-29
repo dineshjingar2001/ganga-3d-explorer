@@ -738,8 +738,37 @@ class GangaExplorerApp {
 
     dockToggle.textContent = flight.playing ? "\u23F8" : "\u25B6";
 
+    // Show 5-second Devprayag Ganga announcement when the Panch Prayag Tour arrives at Devprayag
+    if (flight.mode === "tour" && flight.pausingAtStop?.id === "devprayag") {
+      this._showDevprayagCallout(5000);
+    } else if (!flight.pausingAtStop && flight.progress < 0.05) {
+      this._hideDevprayagCallout();
+    }
+
     this._updateFlightReadout();
     this.camCtrl.drawElevationProfile(document.getElementById("profile-canvas"));
+  }
+
+  _showDevprayagCallout(durationMs = 5000) {
+    const el = document.getElementById("devprayag-callout");
+    if (!el) return;
+    if (this._devprayagCalloutTimer) {
+      clearTimeout(this._devprayagCalloutTimer);
+    }
+    el.classList.remove("hidden");
+    this._devprayagCalloutTimer = setTimeout(() => {
+      el.classList.add("hidden");
+      this._devprayagCalloutTimer = null;
+    }, durationMs);
+  }
+
+  _hideDevprayagCallout() {
+    if (this._devprayagCalloutTimer) {
+      clearTimeout(this._devprayagCalloutTimer);
+      this._devprayagCalloutTimer = null;
+    }
+    const el = document.getElementById("devprayag-callout");
+    if (el) el.classList.add("hidden");
   }
 
   _updateFlightReadout() {
