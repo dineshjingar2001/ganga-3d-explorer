@@ -1,0 +1,32 @@
+{
+  "title": "Ganga 3D River Explorer",
+  "defaultReach": "panch-prayag",
+  "reaches": [
+    {
+      "id": "panch-prayag",
+      "name": "Alaknanda & Panch Prayag",
+      "status": "active",
+      "path": "data/reaches/panch-prayag/region.json",
+      "riverKmSpan": [
+        0,
+        232.6
+      ],
+      "elevationSpanM": [
+        386,
+        7116
+      ]
+    },
+    {
+      "id": "rishikesh-prayagraj",
+      "name": "Rishikesh to Prayagraj (Upper Indo-Gangetic Plains)",
+      "status": "extensible_slot",
+      "path": "data/reaches/rishikesh-prayagraj/region.json"
+    },
+    {
+      "id": "prayagraj-sundarbans",
+      "name": "Prayagraj to Sundarbans Delta (Middle & Lower Ganga)",
+      "status": "extensible_slot",
+      "path": "data/reaches/prayagraj-sundarbans/region.json"
+    }
+  ]
+}

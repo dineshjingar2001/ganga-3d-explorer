@@ -1,0 +1,345 @@
+{
+  "id": "panch-prayag",
+  "name": "Alaknanda & Panch Prayag (Vishnuprayag to Devprayag)",
+  "basin": "Ganga (Ganges) River Basin — Alaknanda Headwaters",
+  "reachOrder": 2,
+  "bbox": {
+    "lonMin": 78.44,
+    "latMin": 30.0,
+    "lonMax": 79.82,
+    "latMax": 30.9
+  },
+  "projection": {
+    "type": "LocalMetricEquirectangular",
+    "centerLon": 79.13,
+    "centerLat": 30.45,
+    "metersPerDegLon": 96047.96,
+    "metersPerDegLat": 110860.043,
+    "worldWidthM": 132546.2,
+    "worldDepthM": 99774.0
+  },
+  "terrain": {
+    "elevationFile": "elevation_u16.bin",
+    "cols": 2049,
+    "rows": 1537,
+    "eleMinM": 386.0,
+    "eleMaxM": 7116.0,
+    "sourceResolutionM": 30,
+    "textures": {
+      "satelliteHigh": "sentinel2_2016_4096.jpg",
+      "satelliteBalanced": "sentinel2_2016_2048.jpg",
+      "normalAo": "normal_ao_2048.jpg"
+    },
+    "adaptiveMesh": {
+      "riverDistFile": "river_dist_u8.bin",
+      "distCols": 257,
+      "distRows": 193,
+      "maxCellSize": 8,
+      "fineRadiusKm": 0.78,
+      "midRadiusKm": 2.1,
+      "coarseRadiusKm": 6.5
+    },
+    "detailPatches": [
+      {
+        "id": "vishnuprayag",
+        "name": "Vishnuprayag",
+        "centerLon": 79.57556,
+        "centerLat": 30.56249,
+        "file": "detail_tiles/vishnuprayag_s2_2016.jpg",
+        "uvBounds": [
+          0.775768,
+          0.562767,
+          0.869971,
+          0.687211
+        ],
+        "sizeKB": 218.9
+      },
+      {
+        "id": "nandprayag",
+        "name": "Nandprayag",
+        "centerLon": 79.31536,
+        "centerLat": 30.33213,
+        "file": "detail_tiles/nandprayag_s2_2016.jpg",
+        "uvBounds": [
+          0.587217,
+          0.306811,
+          0.68142,
+          0.431256
+        ],
+        "sizeKB": 201.8
+      },
+      {
+        "id": "karnaprayag",
+        "name": "Karnaprayag",
+        "centerLon": 79.21598,
+        "centerLat": 30.26291,
+        "file": "detail_tiles/karnaprayag_s2_2016.jpg",
+        "uvBounds": [
+          0.515203,
+          0.2299,
+          0.609406,
+          0.354344
+        ],
+        "sizeKB": 205.4
+      },
+      {
+        "id": "rudraprayag",
+        "name": "Rudraprayag",
+        "centerLon": 78.9789,
+        "centerLat": 30.28783,
+        "file": "detail_tiles/rudraprayag_s2_2016.jpg",
+        "uvBounds": [
+          0.343406,
+          0.257589,
+          0.437609,
+          0.382033
+        ],
+        "sizeKB": 183.5
+      },
+      {
+        "id": "devprayag",
+        "name": "Devprayag",
+        "centerLon": 78.5975,
+        "centerLat": 30.14509,
+        "file": "detail_tiles/devprayag_s2_2016.jpg",
+        "uvBounds": [
+          0.067029,
+          0.098989,
+          0.161232,
+          0.223433
+        ],
+        "sizeKB": 165.5
+      }
+    ],
+    "imageryEditions": {
+      "2016": {
+        "label": "Sentinel-2 Cloudless 2016 (EOX, CC BY 4.0)",
+        "satelliteHigh": "sentinel2_2016_4096.jpg",
+        "satelliteBalanced": "sentinel2_2016_2048.jpg",
+        "detailSuffix": "_s2_2016.jpg",
+        "attributionShort": "Sentinel-2 cloudless (s2maps.eu) by EOX — Copernicus 2016–17 (CC BY 4.0)",
+        "attributionFull": "Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017) — Licensed under CC BY 4.0.",
+        "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)"
+      }
+    },
+    "riverCarveFile": "river_carve_sparse.bin",
+    "defaultImageryEdition": "2016"
+  },
+  "datasets": {
+    "rivers": "rivers.json",
+    "glaciers": "glaciers.json",
+    "landmarks": [
+      "places.json",
+      "peaks.json",
+      "glaciers_valleys.json",
+      "dams_ghats_temples.json"
+    ],
+    "sources": "sources.json"
+  },
+  "tour": {
+    "id": "panch-prayag-tour",
+    "buttonLabel": "Panch Prayag Tour",
+    "pauseDurationSec": 3.5,
+    "stops": [
+      {
+        "id": "vishnuprayag",
+        "order": 1,
+        "name": "Vishnuprayag",
+        "subtitle": "Alaknanda + Dhauliganga",
+        "primaryRiver": "Alaknanda",
+        "primaryColor": "#38e8ff",
+        "joiningRiver": "Dhauliganga",
+        "joiningColor": "#c084fc",
+        "outRiver": "Alaknanda",
+        "lon": 79.57556,
+        "lat": 30.56249,
+        "elevationM": 1439.2,
+        "riverKm": 39.06,
+        "camOffsetKm": [
+          -6.5,
+          6.2,
+          6.8
+        ],
+        "nameHi": "विष्णुप्रयाग",
+        "primaryRiverHi": "अलकनंदा",
+        "joiningRiverHi": "धौलीगंगा",
+        "outRiverHi": "अलकनंदा",
+        "nameHiSource": "added by editor"
+      },
+      {
+        "id": "nandprayag",
+        "order": 2,
+        "name": "Nandprayag",
+        "subtitle": "Alaknanda + Nandakini",
+        "primaryRiver": "Alaknanda",
+        "primaryColor": "#38e8ff",
+        "joiningRiver": "Nandakini",
+        "joiningColor": "#f472b6",
+        "outRiver": "Alaknanda",
+        "lon": 79.31536,
+        "lat": 30.33213,
+        "elevationM": 856.5,
+        "riverKm": 85.1,
+        "camOffsetKm": [
+          -7.2,
+          5.8,
+          7.2
+        ],
+        "nameHi": "नंदप्रयाग",
+        "primaryRiverHi": "अलकनंदा",
+        "joiningRiverHi": "नंदाकिनी",
+        "outRiverHi": "अलकनंदा",
+        "nameHiSource": "OSM name:hi"
+      },
+      {
+        "id": "karnaprayag",
+        "order": 3,
+        "name": "Karnaprayag",
+        "subtitle": "Alaknanda + Pindar River",
+        "primaryRiver": "Alaknanda",
+        "primaryColor": "#38e8ff",
+        "joiningRiver": "Pindar River",
+        "joiningColor": "#facc15",
+        "outRiver": "Alaknanda",
+        "lon": 79.21598,
+        "lat": 30.26291,
+        "elevationM": 753.6,
+        "riverKm": 100.69,
+        "camOffsetKm": [
+          -7.0,
+          5.6,
+          7.4
+        ],
+        "nameHi": "कर्णप्रयाग",
+        "primaryRiverHi": "अलकनंदा",
+        "joiningRiverHi": "पिंडर",
+        "outRiverHi": "अलकनंदा",
+        "nameHiSource": "OSM name:hi"
+      },
+      {
+        "id": "rudraprayag",
+        "order": 4,
+        "name": "Rudraprayag",
+        "subtitle": "Alaknanda + Mandakini",
+        "primaryRiver": "Alaknanda",
+        "primaryColor": "#38e8ff",
+        "joiningRiver": "Mandakini",
+        "joiningColor": "#fb923c",
+        "outRiver": "Alaknanda",
+        "lon": 78.9789,
+        "lat": 30.28783,
+        "elevationM": 614.4,
+        "riverKm": 133.77,
+        "camOffsetKm": [
+          -6.8,
+          5.6,
+          7.5
+        ],
+        "nameHi": "रुद्रप्रयाग",
+        "primaryRiverHi": "अलकनंदा",
+        "joiningRiverHi": "मंदाकिनी",
+        "outRiverHi": "अलकनंदा",
+        "nameHiSource": "OSM name:hi"
+      },
+      {
+        "id": "devprayag",
+        "order": 5,
+        "name": "Devprayag",
+        "subtitle": "Alaknanda + Bhagirathi → Ganga",
+        "primaryRiver": "Alaknanda",
+        "primaryColor": "#38e8ff",
+        "joiningRiver": "Bhagirathi",
+        "joiningColor": "#34d399",
+        "outRiver": "Ganga",
+        "lon": 78.5975,
+        "lat": 30.14509,
+        "elevationM": 446.1,
+        "riverKm": 194.22,
+        "camOffsetKm": [
+          -6.4,
+          5.8,
+          7.8
+        ],
+        "nameHi": "देवप्रयाग",
+        "primaryRiverHi": "अलकनंदा",
+        "joiningRiverHi": "भागीरथी",
+        "outRiverHi": "गंगा",
+        "nameHiSource": "OSM name:hi"
+      }
+    ]
+  },
+  "cameraBookmarks": [
+    {
+      "id": "overview",
+      "label": "Overview",
+      "targetLon": 79.13,
+      "targetLat": 30.38,
+      "targetEle": 1500,
+      "camOffsetKm": [
+        0,
+        96,
+        102
+      ]
+    },
+    {
+      "id": "vishnuprayag",
+      "label": "Vishnuprayag",
+      "targetLon": 79.57556,
+      "targetLat": 30.56249,
+      "targetEle": 1439.2,
+      "camOffsetKm": [
+        -6.5,
+        6.2,
+        6.8
+      ]
+    },
+    {
+      "id": "nandprayag",
+      "label": "Nandprayag",
+      "targetLon": 79.31536,
+      "targetLat": 30.33213,
+      "targetEle": 856.5,
+      "camOffsetKm": [
+        -7.2,
+        5.8,
+        7.2
+      ]
+    },
+    {
+      "id": "karnaprayag",
+      "label": "Karnaprayag",
+      "targetLon": 79.21598,
+      "targetLat": 30.26291,
+      "targetEle": 753.6,
+      "camOffsetKm": [
+        -7.0,
+        5.6,
+        7.4
+      ]
+    },
+    {
+      "id": "rudraprayag",
+      "label": "Rudraprayag",
+      "targetLon": 78.9789,
+      "targetLat": 30.28783,
+      "targetEle": 614.4,
+      "camOffsetKm": [
+        -6.8,
+        5.6,
+        7.5
+      ]
+    },
+    {
+      "id": "devprayag",
+      "label": "Devprayag",
+      "targetLon": 78.5975,
+      "targetLat": 30.14509,
+      "targetEle": 446.1,
+      "camOffsetKm": [
+        -6.4,
+        5.8,
+        7.8
+      ]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "reachId": "panch-prayag",
+  "generatedUtc": "2026-12-28",
+  "sources": [
+    {
+      "category": "3D Elevation Model (DEM)",
+      "title": "Copernicus DEM — Global 30m (GLO-30 Public, DGED / COG)",
+      "provider": "European Space Agency (ESA) & Airbus Defence and Space via AWS Open Data",
+      "resolution": "1 arc-second (~30 m native); 16.1M samples processed into 641×481 mesh + 2048×1536 30m normal & topographic AO map. Riverbeds slightly adjusted so rivers flow downhill.",
+      "url": "https://registry.opendata.aws/copernicus-dem/",
+      "attribution": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.",
+      "license": "Copernicus DEM Open / Free Data License"
+    },
+    {
+      "category": "Cloud-Free Satellite Imagery",
+      "title": "Sentinel-2 cloudless (2016 edition, WMS layer s2cloudless)",
+      "provider": "EOX IT Services GmbH (s2maps.eu) from Copernicus Sentinel-2 scenes",
+      "resolution": "4096×3072, 2048×1536 & 5× 1024×1024 (~12 m/px) Prayag detail patches draped 1:1 in EPSG:4326",
+      "url": "https://s2maps.eu/",
+      "attribution": "Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017).",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)"
+    },
+    {
+      "category": "Panch Prayag Rivers & Confluences",
+      "title": "OpenStreetMap Waterway Relations & Ways (Overpass API)",
+      "provider": "OpenStreetMap Contributors",
+      "resolution": "Real OSM paths for Alaknanda (rel 1243393), Dhauliganga (rel 12290168), Nandakini (way 197557950), Pindar (rel 9752218), Mandakini (rel 16928223), Bhagirathi (rel 1236089) & Ganga (rel 1236345)",
+      "url": "https://www.openstreetmap.org/copyright",
+      "attribution": "© OpenStreetMap contributors (ODbL 1.0), hydrologically conditioned against Copernicus GLO-30 DEM.",
+      "license": "Open Data Commons Open Database License (ODbL 1.0)"
+    },
+    {
+      "category": "Settlements, Himalayan Peaks, Glaciers, Dams & Temples",
+      "title": "OpenStreetMap Places, Surveyed Peaks (ele) & Sacred Heritage",
+      "provider": "OpenStreetMap Contributors",
+      "resolution": "Real OSM coordinates and surveyed peak heights across Chamoli, Rudraprayag, Tehri & Pauri Garhwal",
+      "url": "https://www.openstreetmap.org/copyright",
+      "attribution": "© OpenStreetMap contributors (ODbL 1.0).",
+      "license": "Open Data Commons Open Database License (ODbL 1.0)"
+    },
+    {
+      "category": "3D Rendering Engine",
+      "title": "Three.js WebGL 2 Engine",
+      "provider": "Three.js Authors",
+      "resolution": "Hardware-accelerated WebGL 2 terrain, multi-tributary river glow shader, 5 confluence beacons, and zero-overlap spatial cards tuned for Intel Iris Xe",
+      "url": "https://threejs.org/",
+      "attribution": "MIT License — © 2010–2024 Three.js authors (r170).",
+      "license": "MIT"
+    }
+  ],
+  "terrainAdjustmentNote": "Riverbeds slightly adjusted so rivers flow downhill.",
+  "disclaimerNote": "Educational project. Heights and river paths are approximate. Not for navigation or safety use."
+}

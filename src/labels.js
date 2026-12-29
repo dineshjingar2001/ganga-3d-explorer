@@ -1,0 +1,555 @@
+/**
+ * Zoom-Tiered, Strictly Zero-Overlap 3D Spatial Label & Prayag Info-Card Engine.
+ *
+ * Supports:
+ *  - Rich 3D-anchored Prayag Info Cards (name, meeting rivers with colored dots, elevation in m)
+ *    for all five sacred Prayags (Vishnuprayag, Nandprayag, Karnaprayag, Rudraprayag, Devprayag).
+ *  - Standard 4-tier zoom-adaptive labels (cities, towns, villages, peaks, glaciers, valleys, dams, ghats, temples).
+ *  - Strict 2D AABB screen-space collision solver guaranteeing 0 overlapping labels/cards at all zoom levels.
+ */
+
+import * as THREE from "../vendor/three/three.module.min.js";
+
+const CATEGORY_ICONS = {
+  confluence: "\u2726",
+  place: "\u25CF",
+  peak: "\u25B2",
+  glacier: "\u2756",
+  valley: "\u223F",
+  dam: "\u26E8",
+  ghat: "\u2638",
+  temple: "\u26E9",
+};
+
+const TIER_MAX_DIST_M = {
+  1: 310000,
+  2: 82000,
+  3: 35000,
+  4: 15500,
+};
+
+export class LabelSystem {
+  constructor(containerEl, terrain, reachData, onSelectLandmark) {
+    this.container = containerEl;
+    this.terrain = terrain;
+    this.projector = reachData.projector;
+    this.landmarks = reachData.landmarks;
+    this.onSelectLandmark = onSelectLandmark;
+
+    this.activeCategory = "all";
+    this.langMode = "en"; // "en" | "hi" | "both"
+    this.selectedId = null;
+    this.activeTourStopId = null;
+    this.profileDockVisible = true;
+
+    this.items = [];
+    this.acceptedBoxes = [];
+    this._projVec = new THREE.Vector3();
+    this._frustum = new THREE.Frustum();
+    this._projScreenMatrix = new THREE.Matrix4();
+
+    this.topHudEl = document.getElementById("top-hud");
+    this.filterBarEl = document.getElementById("filter-bar");
+    this.flightDockEl = document.getElementById("flight-dock");
+    this.leaderSvg = document.getElementById("leader-lines-layer");
+    this._cachedSafeTop = 68;
+    this._cachedSafeBottomPad = 174;
+
+    this._initDomElements();
+  }
+
+  updateSafeZones() {
+    if (this.topHudEl) {
+      this._cachedSafeTop = Math.max(56, this.topHudEl.offsetHeight + 16);
+    }
+    const dockH = this.flightDockEl && !this.flightDockEl.classList.contains("hidden") ? this.flightDockEl.offsetHeight : 0;
+    const filterH = this.filterBarEl ? this.filterBarEl.offsetHeight : 0;
+    const bottomReserve = dockH > 0 ? dockH + filterH + 38 : filterH + 38;
+    this._cachedSafeBottomPad = Math.max(58, bottomReserve);
+  }
+
+  _initDomElements() {
+    this.container.innerHTML = "";
+    const frag = document.createDocumentFragment();
+
+    for (const lm of this.landmarks) {
+      if (lm.hidden) continue;
+      const { x, z } = this.projector.lonLatToXZ(lm.lon, lm.lat);
+      const baseEle = lm.elevationM;
+
+      let pill;
+      if (lm.isPrayagCard) {
+        pill = this._createPrayagCardElement(lm);
+      } else {
+        pill = this._createStandardPillElement(lm);
+      }
+
+      const dot = document.createElement("div");
+      dot.className = `map-pin-dot cat-${lm.category}`;
+      if (lm.joiningColor) {
+        dot.style.background = lm.joiningColor;
+        dot.style.boxShadow = `0 0 10px ${lm.joiningColor}`;
+      }
+      dot.style.transform = "translate3d(-9999px, -9999px, 0)";
+      dot.style.opacity = "0";
+      dot.style.visibility = "hidden";
+
+      let leaderCasing = null;
+      let leaderLine = null;
+      if (lm.isPrayagCard && this.leaderSvg) {
+        const ns = "http://www.w3.org/2000/svg";
+        leaderCasing = document.createElementNS(ns, "line");
+        leaderCasing.setAttribute("stroke", "rgba(5, 10, 20, 0.85)");
+        leaderCasing.setAttribute("stroke-width", "3.4");
+        leaderCasing.setAttribute("stroke-linecap", "round");
+        leaderCasing.style.display = "none";
+
+        leaderLine = document.createElementNS(ns, "line");
+        leaderLine.setAttribute("stroke", lm.joiningColor || "#fbbf24");
+        leaderLine.setAttribute("stroke-width", "1.6");
+        leaderLine.setAttribute("stroke-linecap", "round");
+        leaderLine.setAttribute("stroke-dasharray", "3 2");
+        leaderLine.style.display = "none";
+
+        this.leaderSvg.appendChild(leaderCasing);
+        this.leaderSvg.appendChild(leaderLine);
+      }
+
+      const entry = {
+        data: lm,
+        isCard: Boolean(lm.isPrayagCard),
+        baseX: x,
+        baseZ: z,
+        baseEle,
+        worldPos: new THREE.Vector3(x, baseEle, z),
+        pill,
+        dot,
+        leaderCasing,
+        leaderLine,
+        w: lm.isPrayagCard ? 172 : 110,
+        h: lm.isPrayagCard ? 44 : 24,
+        wasVisible: false,
+        screenBox: null,
+      };
+
+      pill.addEventListener("click", (e) => {
+        e.stopPropagation();
+        this.selectedId = lm.id;
+        if (this.onSelectLandmark) this.onSelectLandmark(entry);
+      });
+
+      frag.appendChild(dot);
+      frag.appendChild(pill);
+      this.items.push(entry);
+    }
+
+    this.container.appendChild(frag);
+    this.updateSafeZones();
+    requestAnimationFrame(() => this.remeasureAll());
+  }
+
+  _formatName(enName, hiName) {
+    if (this.langMode === "hi") {
+      return hiName || enName;
+    }
+    if (this.langMode === "both") {
+      return hiName && hiName !== enName ? `${enName} \u00B7 ${hiName}` : enName;
+    }
+    return enName;
+  }
+
+  setLanguage(mode) {
+    if (!["en", "hi", "both"].includes(mode)) return;
+    this.langMode = mode;
+    for (const item of this.items) {
+      if (item.isCard) {
+        this._renderPrayagCardContent(item.pill, item.data);
+      } else {
+        this._renderStandardPillContent(item.pill, item.data);
+      }
+    }
+    // Re-measure cached pixel dimensions immediately so 2D AABB collision stays 100% overlap-free
+    this.remeasureAll();
+  }
+
+  _createPrayagCardElement(lm) {
+    const card = document.createElement("div");
+    card.className = "prayag-card map-label tier-1 cat-confluence";
+    if (lm.joiningColor) {
+      card.style.borderColor = lm.joiningColor;
+    }
+    card.style.borderRadius = "10px";
+    card.style.display = "block";
+    card.style.padding = "6px 10px";
+    card.style.transform = "translate3d(-9999px, -9999px, 0)";
+    card.style.opacity = "0";
+    card.style.visibility = "hidden";
+    this._renderPrayagCardContent(card, lm);
+    return card;
+  }
+
+  _renderPrayagCardContent(card, lm) {
+    const titleTxt = this._formatName(lm.name, lm.nameHi);
+    const primTxt = this._formatName(lm.primaryRiver || "Alaknanda", lm.primaryRiverHi);
+    const joinTxt = this._formatName(lm.joiningRiver || "", lm.joiningRiverHi);
+    const outName = lm.outRiver === "Ganga" ? this._formatName("Ganga", lm.outRiverHi) : "";
+    const outSuffix = outName ? ` &rarr; ${outName}` : "";
+
+    card.innerHTML = `
+      <div class="prayag-card-head">
+        <span class="prayag-card-title"><span style="color:${lm.joiningColor || "#fbbf24"}">\u2726</span> ${titleTxt}</span>
+        <span class="prayag-card-ele">${lm.displayElevationM.toLocaleString()} m</span>
+      </div>
+      <div class="prayag-card-rivers">
+        <span class="river-dot" style="background:${lm.primaryColor || "#38e8ff"}"></span>
+        <span>${primTxt}</span>
+        <span style="opacity:0.65">+</span>
+        <span class="river-dot" style="background:${lm.joiningColor || "#fbbf24"}"></span>
+        <span>${joinTxt}${outSuffix}</span>
+      </div>
+    `;
+  }
+
+  _createStandardPillElement(lm) {
+    const pill = document.createElement("div");
+    pill.className = `map-label tier-${lm.tier} cat-${lm.category}`;
+    pill.style.transform = "translate3d(-9999px, -9999px, 0)";
+    pill.style.opacity = "0";
+    pill.style.visibility = "hidden";
+    this._renderStandardPillContent(pill, lm);
+    return pill;
+  }
+
+  _renderStandardPillContent(pill, lm) {
+    pill.innerHTML = "";
+    const iconSpan = document.createElement("span");
+    iconSpan.className = "lbl-icon";
+    iconSpan.textContent = CATEGORY_ICONS[lm.category] || "\u25CF";
+    pill.appendChild(iconSpan);
+
+    const nameSpan = document.createElement("span");
+    nameSpan.textContent = this._formatName(lm.name, lm.nameHi);
+    pill.appendChild(nameSpan);
+
+    if (lm.category === "peak" || lm.subtype === "river_source") {
+      const eleSpan = document.createElement("span");
+      eleSpan.className = "lbl-ele";
+      eleSpan.textContent = `${lm.displayElevationM.toLocaleString()} m`;
+      pill.appendChild(eleSpan);
+    }
+  }
+
+  remeasureAll() {
+    for (const item of this.items) {
+      const w = item.pill.offsetWidth;
+      const h = item.pill.offsetHeight;
+      if (w > 0 && h > 0) {
+        item.w = w;
+        item.h = h;
+      }
+    }
+  }
+
+  refreshWorldElevations() {
+    for (const item of this.items) {
+      const y = this.terrain.sampleMeshHeight(item.baseX, item.baseZ, true) + (item.isCard ? 45.0 : 28.0);
+      item.worldPos.set(item.baseX, y, item.baseZ);
+    }
+  }
+
+  setCategoryFilter(cat) {
+    this.activeCategory = cat;
+  }
+
+  setSelectedId(id) {
+    this.selectedId = id;
+  }
+
+  setActiveTourStop(prayagSlug) {
+    const targetId = prayagSlug ? `prayag-${prayagSlug}` : null;
+    if (this.activeTourStopId === targetId) return;
+    this.activeTourStopId = targetId;
+    for (const item of this.items) {
+      if (item.isCard) {
+        item.pill.classList.toggle("active-stop", item.data.id === targetId);
+      }
+    }
+  }
+
+  setProfileDockVisible(visible) {
+    this.profileDockVisible = visible;
+  }
+
+  _matchesCategory(lm) {
+    if (this.activeCategory === "all") return true;
+    if (this.activeCategory === "glacier_valley") {
+      return lm.category === "glacier" || lm.category === "valley";
+    }
+    if (this.activeCategory === "sacred") {
+      return lm.category === "ghat" || lm.category === "temple";
+    }
+    return lm.category === this.activeCategory;
+  }
+
+  update(camera, orbitDistM, viewportW, viewportH) {
+    this._projScreenMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    this._frustum.setFromProjectionMatrix(this._projScreenMatrix);
+
+    let globalMaxTier = 1;
+    if (orbitDistM < 18500) globalMaxTier = 4;
+    else if (orbitDistM < 44000) globalMaxTier = 3;
+    else if (orbitDistM < 96000) globalMaxTier = 2;
+
+    const filterTierBonus = this.activeCategory === "all" ? 0 : 1;
+    const effectiveGlobalTier = Math.min(4, globalMaxTier + filterTierBonus);
+    const distMultiplier = this.activeCategory === "all" ? 1.0 : 1.85;
+
+    const safeTop = this._cachedSafeTop;
+    const safeBottom = viewportH - this._cachedSafeBottomPad;
+    const safeLeft = 10;
+    const safeRight = viewportW - 10;
+
+    const candidates = [];
+
+    for (const item of this.items) {
+      const lm = item.data;
+      const isPinned = lm.id === this.selectedId || lm.id === this.activeTourStopId;
+
+      if (!isPinned && !this._matchesCategory(lm)) {
+        this._hideItem(item);
+        continue;
+      }
+
+      if (!isPinned && lm.tier > effectiveGlobalTier) {
+        this._hideItem(item);
+        continue;
+      }
+
+      const dist = camera.position.distanceTo(item.worldPos);
+      const maxAllowedDist = (TIER_MAX_DIST_M[lm.tier] || 20000) * distMultiplier;
+      if (!isPinned && dist > maxAllowedDist) {
+        this._hideItem(item);
+        continue;
+      }
+
+      if (!this._frustum.containsPoint(item.worldPos)) {
+        this._hideItem(item);
+        continue;
+      }
+
+      this._projVec.copy(item.worldPos).project(camera);
+      if (this._projVec.z > 1.0 || this._projVec.z < -1.0) {
+        this._hideItem(item);
+        continue;
+      }
+
+      const sx = (this._projVec.x * 0.5 + 0.5) * viewportW;
+      const sy = (-this._projVec.y * 0.5 + 0.5) * viewportH;
+
+      if (sx < safeLeft || sx > safeRight || sy < safeTop || sy > safeBottom) {
+        this._hideItem(item);
+        continue;
+      }
+
+      const skipOcclusion =
+        isPinned ||
+        item.isCard ||
+        lm.category === "peak" ||
+        (lm.tier === 1 && orbitDistM > 50000);
+      if (!skipOcclusion && dist > 2200) {
+        if (this.terrain.isOccludedByTerrain(item.worldPos, camera.position)) {
+          this._hideItem(item);
+          continue;
+        }
+      }
+
+      const hysteresisBonus = item.wasVisible ? 2.5 : 0.0;
+      candidates.push({
+        item,
+        isPinned,
+        tier: lm.tier,
+        score: lm.priority + hysteresisBonus,
+        dist,
+        sx,
+        sy,
+      });
+    }
+
+    candidates.sort((a, b) => {
+      if (a.isPinned !== b.isPinned) return a.isPinned ? -1 : 1;
+      if (a.item.isCard !== b.item.isCard) return a.item.isCard ? -1 : 1;
+      if (a.tier !== b.tier) return a.tier - b.tier;
+      if (Math.abs(b.score - a.score) > 0.5) return b.score - a.score;
+      return a.dist - b.dist;
+    });
+
+    const occupied = [];
+    this.acceptedBoxes = [];
+    const PAD = 7;
+    const MAX_VISIBLE = 30;
+    let shownCount = 0;
+
+    // Pre-reserve a clear visual window around each visible Prayag confluence pin
+    // so neither Prayag cards nor nearby village/temple labels ever cover the river junction!
+    for (const cand of candidates) {
+      if (cand.item.isCard) {
+        const clearR = orbitDistM < 30000 ? 28 : 16;
+        occupied.push({
+          x1: cand.sx - clearR,
+          y1: cand.sy - clearR,
+          x2: cand.sx + clearR,
+          y2: cand.sy + clearR,
+        });
+      }
+    }
+
+    for (const cand of candidates) {
+      const { item, sx, sy, isPinned } = cand;
+      if (shownCount >= MAX_VISIBLE && !isPinned) {
+        this._hideItem(item);
+        continue;
+      }
+
+      const dotBox = { x1: sx - 5, y1: sy - 5, x2: sx + 5, y2: sy + 5 };
+      if (!isPinned && !item.isCard && this._intersectsAny(dotBox, occupied)) {
+        this._hideItem(item);
+        continue;
+      }
+
+      const w = item.w;
+      const h = item.h;
+
+      // Offset Prayag cards aside with generous leader-line distance (scaled down cleanly on narrow phone screens)
+      const isNarrow = viewportW < 640;
+      const dxOff = isNarrow ? (orbitDistM < 30000 ? 22 : 14) : (orbitDistM < 30000 ? 56 : 26);
+      const dyOff = isNarrow ? (orbitDistM < 30000 ? 26 : 16) : (orbitDistM < 30000 ? 42 : 20);
+      const placements = item.isCard
+        ? [
+            { lx: sx + dxOff, ly: sy - h - dyOff },
+            { lx: sx - w - dxOff, ly: sy - h - dyOff },
+            { lx: sx + dxOff, ly: sy + dyOff },
+            { lx: sx - w - dxOff, ly: sy + dyOff },
+            { lx: sx + dxOff + 14, ly: sy - h * 0.5 },
+            { lx: sx - w - dxOff - 14, ly: sy - h * 0.5 },
+            { lx: sx - w * 0.5, ly: sy - h - dyOff - 14 },
+            { lx: sx - w * 0.5, ly: sy + dyOff + 14 },
+          ]
+        : [
+            { lx: sx - w * 0.5, ly: sy - h - 8 },
+            { lx: sx + 9, ly: sy - h * 0.5 },
+            { lx: sx - w - 9, ly: sy - h * 0.5 },
+          ];
+
+      let chosen = null;
+      for (const pl of placements) {
+        if (
+          pl.lx < safeLeft ||
+          pl.lx + w > safeRight ||
+          pl.ly < safeTop ||
+          pl.ly + h > safeBottom
+        ) {
+          continue;
+        }
+
+        const paddedBox = {
+          x1: pl.lx - PAD,
+          y1: pl.ly - PAD,
+          x2: pl.lx + w + PAD,
+          y2: pl.ly + h + PAD,
+        };
+
+        if (!this._intersectsAny(paddedBox, occupied)) {
+          chosen = { lx: Math.round(pl.lx), ly: Math.round(pl.ly), paddedBox };
+          break;
+        }
+      }
+
+      if (!chosen) {
+        this._hideItem(item);
+        continue;
+      }
+
+      occupied.push(chosen.paddedBox);
+      occupied.push(dotBox);
+
+      const exactBox = {
+        id: item.data.id,
+        name: item.data.name,
+        tier: item.data.tier,
+        isCard: item.isCard,
+        x1: chosen.lx,
+        y1: chosen.ly,
+        x2: chosen.lx + w,
+        y2: chosen.ly + h,
+      };
+      this.acceptedBoxes.push(exactBox);
+      item.screenBox = exactBox;
+
+      this._showItem(item, Math.round(sx), Math.round(sy), chosen.lx, chosen.ly, shownCount);
+      shownCount++;
+    }
+
+    return {
+      effectiveGlobalTier,
+      shownCount,
+    };
+  }
+
+  _intersectsAny(box, list) {
+    for (let i = 0; i < list.length; i++) {
+      const b = list[i];
+      if (box.x1 < b.x2 && box.x2 > b.x1 && box.y1 < b.y2 && box.y2 > b.y1) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  _showItem(item, sx, sy, lx, ly, orderIdx) {
+    item.wasVisible = true;
+    item.dot.style.visibility = "visible";
+    item.dot.style.opacity = "1";
+    item.dot.style.transform = `translate3d(${sx}px, ${sy}px, 0)`;
+
+    item.pill.style.visibility = "visible";
+    item.pill.style.opacity = "1";
+    item.pill.style.zIndex = String((item.isCard ? 32 : 25) - Math.min(orderIdx, 18));
+    item.pill.style.transform = `translate3d(${lx}px, ${ly}px, 0)`;
+
+    if (item.leaderLine && item.leaderCasing) {
+      // Connect exact confluence dot (sx, sy) to nearest point on the Prayag card border
+      const ax = Math.max(lx + 8, Math.min(sx, lx + item.w - 8));
+      const ay = Math.max(ly + 6, Math.min(sy, ly + item.h - 6));
+      for (const el of [item.leaderCasing, item.leaderLine]) {
+        el.setAttribute("x1", String(sx));
+        el.setAttribute("y1", String(sy));
+        el.setAttribute("x2", String(Math.round(ax)));
+        el.setAttribute("y2", String(Math.round(ay)));
+        el.style.display = "block";
+      }
+    }
+  }
+
+  _hideItem(item) {
+    if (!item.wasVisible && item.pill.style.visibility === "hidden") return;
+    item.wasVisible = false;
+    item.screenBox = null;
+    item.pill.style.opacity = "0";
+    item.pill.style.visibility = "hidden";
+    item.dot.style.opacity = "0";
+    item.dot.style.visibility = "hidden";
+    if (item.leaderLine) item.leaderLine.style.display = "none";
+    if (item.leaderCasing) item.leaderCasing.style.display = "none";
+  }
+
+  getVisibleLabelBoxes() {
+    return this.acceptedBoxes;
+  }
+
+  dispose() {
+    this.container.innerHTML = "";
+    if (this.leaderSvg) this.leaderSvg.innerHTML = "";
+    this.items = [];
+    this.acceptedBoxes = [];
+  }
+}
