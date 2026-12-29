@@ -488,15 +488,11 @@ export class RiverSystem {
       `,
     });
 
-    const createDrapedWaterMat = (baseCol, sunlitCol, sheenCol, alphaVal, writeDepth) =>
+    const createDrapedWaterMat = (writeDepth) =>
       new THREE.ShaderMaterial({
         uniforms: {
           uTime: this.uniforms.uTime,
           uCamPos: this.uniforms.uCamPos,
-          uBaseCol: { value: new THREE.Color(...baseCol) },
-          uSunlitCol: { value: new THREE.Color(...sunlitCol) },
-          uSheenCol: { value: new THREE.Color(...sheenCol) },
-          uAlpha: { value: alphaVal },
         },
         transparent: true,
         depthWrite: writeDepth,
@@ -506,8 +502,11 @@ export class RiverSystem {
         polygonOffsetUnits: -3,
         side: THREE.DoubleSide,
         vertexShader: /* glsl */ `
+          attribute vec2 aChannelWeight;
           varying vec3 vWorldPos;
+          varying vec2 vChannelWeight;
           void main() {
+            vChannelWeight = aChannelWeight;
             vec4 wp = modelMatrix * vec4(position, 1.0);
             vWorldPos = wp.xyz;
             gl_Position = projectionMatrix * viewMatrix * wp;
@@ -516,11 +515,8 @@ export class RiverSystem {
         fragmentShader: /* glsl */ `
           uniform float uTime;
           uniform vec3 uCamPos;
-          uniform vec3 uBaseCol;
-          uniform vec3 uSunlitCol;
-          uniform vec3 uSheenCol;
-          uniform float uAlpha;
           varying vec3 vWorldPos;
+          varying vec2 vChannelWeight;
 
           float hash21(vec2 p) {
             p = fract(p * vec2(123.34, 456.21));
@@ -549,45 +545,98 @@ export class RiverSystem {
             vec3 V = normalize(uCamPos - vWorldPos);
             float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
 
-            vec3 col = mix(uBaseCol, uSunlitCol, 0.34 + 0.56 * ripple);
-            col = mix(col, uSheenCol, fresnel * 0.42);
+            // Per-channel water palettes (main Ganga = pale silver-white, canals = blue, Chila = green)
+            float wBlue = clamp(vChannelWeight.x, 0.0, 1.0);
+            float wGreen = clamp(vChannelWeight.y, 0.0, 1.0);
+            float wSum = max(1.0, wBlue + wGreen);
+            wBlue /= wSum;
+            wGreen /= wSum;
+            float wWhite = max(0.0, 1.0 - wBlue - wGreen);
+
+            vec3 baseCol =
+              vec3(0.74, 0.80, 0.87) * wWhite +
+              vec3(0.10, 0.46, 0.84) * wBlue +
+              vec3(0.07, 0.56, 0.30) * wGreen;
+            vec3 sunlitCol =
+              vec3(0.90, 0.94, 0.98) * wWhite +
+              vec3(0.24, 0.72, 0.98) * wBlue +
+              vec3(0.16, 0.82, 0.45) * wGreen;
+            vec3 sheenCol =
+              vec3(0.98, 0.99, 1.00) * wWhite +
+              vec3(0.76, 0.92, 1.00) * wBlue +
+              vec3(0.68, 0.97, 0.80) * wGreen;
+
+            vec3 col = mix(baseCol, sunlitCol, 0.34 + 0.56 * ripple);
+            col = mix(col, sheenCol, fresnel * 0.42);
 
             vec3 L = normalize(vec3(-0.08, 0.94, 0.33));
             vec3 H = normalize(L + V);
             float spec = pow(max(dot(N, H), 0.0), 56.0) * (0.18 + 0.24 * ripple);
             col += vec3(0.96, 0.98, 1.0) * spec;
 
-            gl_FragColor = vec4(col, uAlpha);
+            gl_FragColor = vec4(col, 0.92);
           }
         `,
       });
 
-    // Ganga river polygons: pale silver-white (matches Ganga white identity across all sections)
-    const drapedRiverMat = createDrapedWaterMat(
-      [0.74, 0.80, 0.87],
-      [0.90, 0.94, 0.98],
-      [0.98, 0.99, 1.0],
-      0.92,
-      true
-    );
-    // Approximate-width OSM centreline fill ribbons: identical shader, depth-clipped flush at OSM polygon edges
-    const drapedRiverFillMat = createDrapedWaterMat(
-      [0.74, 0.80, 0.87],
-      [0.90, 0.94, 0.98],
-      [0.98, 0.99, 1.0],
-      0.92,
-      false
-    );
-    // Canals (Upper Ganga Canal polygons): clear flowing blue matching canal ribbons & legend
-    const drapedCanalMat = createDrapedWaterMat(
-      [0.10, 0.46, 0.84],
-      [0.24, 0.72, 0.98],
-      [0.76, 0.92, 1.0],
-      0.90,
-      false
-    );
+    // Draped OSM water polygons (write depth) & approximate-width gap-fill ribbons (depth-clipped flush)
+    const drapedRiverMat = createDrapedWaterMat(true);
+    const drapedRiverFillMat = createDrapedWaterMat(false);
 
-    const subdivideAndDrape = (srcGeom, maxEdgeM = 135.0, liftM = 5.5) => {
+    // Precompute world-space channel polylines for colour-only classification of connected OSM water multipolygons
+    const toWorldChain = (rid) => {
+      const rv = (this.riversData?.rivers || []).find((r) => r.id === rid);
+      if (!rv || !rv.points || rv.points.length < 2) return [];
+      return rv.points.map((pt) => this.projector.lonLatToXZ(pt[0], pt[1]));
+    };
+    const gangaChain = toWorldChain("ganga");
+    const blueChains = [
+      toWorldChain("upper_ganga_canal"),
+      toWorldChain("har_ki_pauri_channel"),
+    ].filter((c) => c.length >= 2);
+    const chilaChain = toWorldChain("chila_power_channel");
+
+    const minDistToChain = (px, pz, chain) => {
+      let best = Infinity;
+      for (let i = 0; i < chain.length - 1; i++) {
+        const ax = chain[i].x;
+        const az = chain[i].z;
+        const dx = chain[i + 1].x - ax;
+        const dz = chain[i + 1].z - az;
+        const l2 = dx * dx + dz * dz;
+        const t = l2 > 1e-6 ? Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / l2)) : 0;
+        const d = Math.hypot(px - (ax + t * dx), pz - (az + t * dz));
+        if (d < best) best = d;
+      }
+      return best;
+    };
+
+    const classifyWaterVertex = (x, z, wbKind, isApproxFill) => {
+      if (isApproxFill) return [0.0, 0.0]; // Main Ganga gap-fill ribbon: always silver-white
+      if (wbKind === "canal") return [1.0, 0.0]; // Standalone OSM canal polygon: always blue
+      if (!gangaChain.length) return [0.0, 0.0];
+
+      const dGanga = minDistToChain(x, z, gangaChain);
+      let dBlue = Infinity;
+      for (const bc of blueChains) {
+        const d = minDistToChain(x, z, bc);
+        if (d < dBlue) dBlue = d;
+      }
+      const dChila = chilaChain.length ? minDistToChain(x, z, chilaChain) : Infinity;
+
+      // Upper Ganga Canal, Har Ki Pauri channel & Eastern Ganga Canal -> blue
+      if (dBlue < 165.0 && dBlue < dGanga * 0.85 && dGanga > 55.0) {
+        return [1.0, 0.0];
+      }
+      // Chila Power Channel -> green
+      if (dChila < 200.0 && dChila < dGanga * 0.80 && dGanga > 95.0) {
+        return [0.0, 1.0];
+      }
+      // Main Ganga -> pale silver-white
+      return [0.0, 0.0];
+    };
+
+    const subdivideAndDrape = (srcGeom, maxEdgeM = 135.0, liftM = 5.5, wbKind = "river", isApproxFill = false) => {
       const posAttr = srcGeom.getAttribute("position");
       const idxAttr = srcGeom.getIndex();
       let verts = [];
@@ -605,7 +654,7 @@ export class RiverSystem {
         }
       }
 
-      // 3-pass longest-edge midpoint subdivision so large braided polygons hug terrain smoothly
+      // 3-pass longest-edge midpoint subdivision so large braided polygons hug terrain & colour transitions smoothly
       for (let pass = 0; pass < 3; pass++) {
         const nextTris = [];
         const midCache = new Map();
@@ -644,6 +693,7 @@ export class RiverSystem {
       }
 
       const outPos = new Float32Array(verts.length * 3);
+      const outWeights = new Float32Array(verts.length * 2);
       for (let i = 0; i < verts.length; i++) {
         const x = verts[i][0];
         const z = verts[i][1];
@@ -651,6 +701,9 @@ export class RiverSystem {
         outPos[i * 3] = x;
         outPos[i * 3 + 1] = y;
         outPos[i * 3 + 2] = z;
+        const [wB, wG] = classifyWaterVertex(x, z, wbKind, isApproxFill);
+        outWeights[i * 2] = wB;
+        outWeights[i * 2 + 1] = wG;
       }
       const outIdx = new Uint32Array(tris.length * 3);
       for (let i = 0; i < tris.length; i++) {
@@ -660,6 +713,7 @@ export class RiverSystem {
       }
       const g = new THREE.BufferGeometry();
       g.setAttribute("position", new THREE.BufferAttribute(outPos, 3));
+      g.setAttribute("aChannelWeight", new THREE.BufferAttribute(outWeights, 2));
       g.setIndex(new THREE.BufferAttribute(outIdx, 1));
       g.computeBoundingSphere();
       return g;
@@ -670,6 +724,7 @@ export class RiverSystem {
       const n = worldPts.length;
       if (n < 2) return null;
       const pos = [];
+      const weights = [];
       const idx = [];
       for (let i = 0; i < n; i++) {
         const curr = worldPts[i];
@@ -690,6 +745,7 @@ export class RiverSystem {
         const yC = this.terrain.sampleMeshHeight(curr.x, curr.z, true) + liftM;
         const yR = this.terrain.sampleMeshHeight(rx, rz, true) + liftM;
         pos.push(lx, yL, lz, curr.x, yC, curr.z, rx, yR, rz);
+        weights.push(0, 0, 0, 0, 0, 0);
         if (i < n - 1) {
           const b0 = i * 3;
           const b1 = (i + 1) * 3;
@@ -699,6 +755,7 @@ export class RiverSystem {
       }
       const g = new THREE.BufferGeometry();
       g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute("aChannelWeight", new THREE.Float32BufferAttribute(weights, 2));
       g.setIndex(idx);
       g.computeBoundingSphere();
       return g;
@@ -749,10 +806,10 @@ export class RiverSystem {
         const isFill = Boolean(wb.approximateWidth);
         const isCanal = wb.kind === "canal";
         const liftM = isCanal ? 6.4 : isFill ? 4.6 : 5.6;
-        const maxEdge = isFill ? 90.0 : 135.0;
-        const drapedGeom = subdivideAndDrape(rawGeom, maxEdge, liftM);
+        const maxEdge = isFill ? 90.0 : 95.0;
+        const drapedGeom = subdivideAndDrape(rawGeom, maxEdge, liftM, wb.kind || "river", isFill);
         rawGeom.dispose();
-        const mat = isCanal ? drapedCanalMat : isFill ? drapedRiverFillMat : drapedRiverMat;
+        const mat = isFill ? drapedRiverFillMat : drapedRiverMat;
         const mesh = new THREE.Mesh(drapedGeom, mat);
         mesh.renderOrder = isCanal ? 3 : isFill ? 3 : 2;
         this.group.add(mesh);
