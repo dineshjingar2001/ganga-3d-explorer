@@ -65,8 +65,8 @@ export class TerrainSystem {
       uDetailBlend: { value: 0.0 },
       uSunDir: { value: new THREE.Vector3(-0.0269, 0.9511, 0.3078).normalize() },
       uFogColor: { value: new THREE.Color(0x0b1728) },
-      uFogNear: { value: 105000.0 },
-      uFogFar: { value: 280000.0 },
+      uFogNear: { value: this.region.fogNearM || 105000.0 },
+      uFogFar: { value: this.region.fogFarM || 280000.0 },
       uVerticalScale: { value: 1.0 },
     };
 
@@ -231,9 +231,12 @@ export class TerrainSystem {
    */
   updateZoomImagery(targetPos, orbitDistM) {
     const highKey = `${this.imageryEdition}:high`;
+    const base4KDist = this.region.terrain.base4KUpgradeDistM || 55000;
+    const patchMaxDist = this.region.terrain.detailPatchMaxDistM || 36000;
+    const patchRadiusDeg = this.region.terrain.detailPatchRadiusDeg || 0.14;
     if (
       this.quality !== "saver" &&
-      orbitDistM < 55000 &&
+      orbitDistM < base4KDist &&
       !this.textures.baseCache.has(highKey) &&
       !this._upgradingBase4K
     ) {
@@ -252,7 +255,7 @@ export class TerrainSystem {
         });
     }
 
-    if (!this.detailPatches.length || this.quality === "saver" || orbitDistM > 36000) {
+    if (!this.detailPatches.length || this.quality === "saver" || orbitDistM > patchMaxDist) {
       this.uniforms.uDetailBlend.value = 0.0;
       return;
     }
@@ -268,7 +271,7 @@ export class TerrainSystem {
       }
     }
 
-    if (!bestPatch || bestDistDeg > 0.14) {
+    if (!bestPatch || bestDistDeg > patchRadiusDeg) {
       this.uniforms.uDetailBlend.value = 0.0;
       return;
     }
@@ -282,7 +285,8 @@ export class TerrainSystem {
         const b = bestPatch.uvBounds;
         this.uniforms.uDetailBounds.value.set(b[0], b[1], b[2], b[3]);
       }
-      const blend = THREE.MathUtils.clamp((36000 - orbitDistM) / 14000, 0.0, 1.0);
+      const blendSpan = Math.max(14000, patchMaxDist * 0.4);
+      const blend = THREE.MathUtils.clamp((patchMaxDist - orbitDistM) / blendSpan, 0.0, 1.0);
       this.uniforms.uDetailBlend.value = blend;
     } else if (!this.textures.detailLoading.has(cacheKey)) {
       this.preloadDetailPatch(bestPatch.id);

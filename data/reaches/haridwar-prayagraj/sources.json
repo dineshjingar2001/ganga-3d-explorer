@@ -1,0 +1,54 @@
+{
+  "reachId": "haridwar-prayagraj",
+  "generatedUtc": "2026-12-29",
+  "sources": [
+    {
+      "category": "3D Elevation Model (DEM)",
+      "title": "Copernicus DEM — Global 30m (GLO-30 Public, DGED / COG)",
+      "provider": "European Space Agency (ESA) & Airbus Defence and Space via AWS Open Data",
+      "resolution": "36 Copernicus GLO-30 COG tiles (N25–N30, E077–E082) resampled to a 513×513 adaptive terrain mesh + 1024×1024 normal/AO relief map. Height exaggerated 8x by default so the flat Gangetic Plain relief is readable.",
+      "url": "https://registry.opendata.aws/copernicus-dem/",
+      "attribution": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.",
+      "license": "Copernicus DEM Open / Free Data License"
+    },
+    {
+      "category": "Cloud-Free Satellite Imagery",
+      "title": "Sentinel-2 cloudless (2016 edition, WMS layer s2cloudless)",
+      "provider": "EOX IT Services GmbH (s2maps.eu) from Copernicus Sentinel-2 scenes",
+      "resolution": "2048×2048 balanced base (~1 MB initial load), lazy-loaded 4096×4096 high base & 9× 1024×1024 sharp tour-stop detail tiles in EPSG:4326",
+      "url": "https://s2maps.eu/",
+      "attribution": "Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017).",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)"
+    },
+    {
+      "category": "Ganga Mainstem, Water Polygons & Confirmed Tributaries",
+      "title": "OpenStreetMap Waterway Relations & Water Polygons (Overpass API)",
+      "provider": "OpenStreetMap Contributors",
+      "resolution": "Real OSM Ganga (rel/1236345), real OSM water polygons with approximate-width OSM centreline gap-fills where polygons are absent, and all 8 OSM-confirmed tributaries joining here: Malin (way/329922144), Solani (rel/13607805), Ramganga (rel/6722174), Garra (rel/6721516), Kali East (rel/13679486), Pandu (rel/13655156), Yamuna (rel/326077), Tons (rel/13412125).",
+      "url": "https://www.openstreetmap.org/copyright",
+      "attribution": "© OpenStreetMap contributors (ODbL 1.0).",
+      "license": "Open Data Commons Open Database License (ODbL 1.0)"
+    },
+    {
+      "category": "Cities, Towns, Barrages & Sacred Sites",
+      "title": "OpenStreetMap Places & Heritage",
+      "provider": "OpenStreetMap Contributors",
+      "resolution": "Real OSM coordinates and genuine OSM name:hi tags across Haridwar, Bijnor, Garhmukteshwar, Narora, Kannauj, Bithoor, Kanpur, and Prayagraj",
+      "url": "https://www.openstreetmap.org/copyright",
+      "attribution": "© OpenStreetMap contributors (ODbL 1.0).",
+      "license": "Open Data Commons Open Database License (ODbL 1.0)"
+    },
+    {
+      "category": "3D Rendering Engine",
+      "title": "Three.js WebGL 2 Engine",
+      "provider": "Three.js Authors",
+      "resolution": "Hardware-accelerated WebGL 2 terrain, draped silver-white Ganga water shader, tributary ribbons & zero-overlap confluence cards",
+      "url": "https://threejs.org/",
+      "attribution": "MIT License — © 2010–2024 Three.js authors (r170).",
+      "license": "MIT"
+    }
+  ],
+  "terrainAdjustmentNote": "Riverbeds slightly adjusted so rivers flow downhill. Terrain height is exaggerated 8x by default on this flat plains map.",
+  "knownDataNote": "Where OpenStreetMap does not have a river water polygon along the Ganga, the real OSM Ganga centreline is drawn at an approximate width (240–380 m) so the river stays unbroken. Upper courses of Yamuna, Tons extend outside this map's bounding box and are labeled 'shown on this map'.",
+  "disclaimerNote": "Educational project. Heights and river paths are approximate. Not for navigation or safety use."
+}

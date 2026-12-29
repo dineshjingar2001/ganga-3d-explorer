@@ -1,0 +1,591 @@
+{
+  "id": "haridwar-prayagraj",
+  "name": "Haridwar to Prayagraj",
+  "nameHi": "हरिद्वार से प्रयागराज",
+  "basin": "Ganga (Ganges) River Basin — Upper & Middle Gangetic Plain",
+  "reachOrder": 4,
+  "bbox": {
+    "lonMin": 77.65,
+    "latMin": 25.0,
+    "lonMax": 82.35,
+    "latMax": 30.25
+  },
+  "projection": {
+    "type": "LocalMetricEquirectangular",
+    "centerLon": 80.0,
+    "centerLat": 27.625,
+    "metersPerDegLon": 98629.67,
+    "metersPerDegLat": 110855.0,
+    "worldWidthM": 463559.4,
+    "worldDepthM": 581988.8
+  },
+  "defaultVerticalScale": 8.0,
+  "showExaggerationBadge": true,
+  "cameraFarM": 2400000.0,
+  "maxOrbitDistanceM": 1350000.0,
+  "fogNearM": 980000.0,
+  "fogFarM": 2300000.0,
+  "labelDistScale": 3.8,
+  "beaconScaleMax": 6.5,
+  "ribbonResampleStepM": 280.0,
+  "ribbonMaxClearM": 180.0,
+  "ribbonViewBiasMaxM": 240.0,
+  "waterLiftM": 42.0,
+  "waterFillLiftM": 30.0,
+  "flyDurationSec": 90.0,
+  "flyStepKm": 1.6,
+  "flyCamBackM": 15000.0,
+  "flyCamHeightM": 7800.0,
+  "flyMinGroundM": 750.0,
+  "tourApproachOffset": 0.015,
+  "terrain": {
+    "elevationFile": "elevation_u16.bin",
+    "riverCarveFile": "river_carve_sparse.bin",
+    "cols": 513,
+    "rows": 513,
+    "eleMinM": 69.0,
+    "eleMaxM": 6692.0,
+    "sourceResolutionM": 30,
+    "textures": {
+      "satelliteHigh": "sentinel2_2016_4096.jpg",
+      "satelliteBalanced": "sentinel2_2016_2048.jpg",
+      "normalAo": "normal_ao_1024.jpg"
+    },
+    "adaptiveMesh": {
+      "riverDistFile": "river_dist_u8.bin",
+      "distCols": 257,
+      "distRows": 257,
+      "maxCellSize": 8,
+      "fineRadiusKm": 2.5,
+      "midRadiusKm": 7.0,
+      "coarseRadiusKm": 18.0
+    },
+    "detailPatches": [
+      {
+        "id": "haridwar",
+        "name": "Haridwar",
+        "centerLon": 78.18,
+        "centerLat": 29.957,
+        "file": "detail_tiles/haridwar_s2_2016.jpg",
+        "uvBounds": [
+          0.088298,
+          0.925524,
+          0.137234,
+          0.962857
+        ],
+        "sizeKB": 184.5
+      },
+      {
+        "id": "bijnor",
+        "name": "Bijnor",
+        "centerLon": 78.13714,
+        "centerLat": 29.36952,
+        "file": "detail_tiles/bijnor_s2_2016.jpg",
+        "uvBounds": [
+          0.079179,
+          0.813623,
+          0.128115,
+          0.850956
+        ],
+        "sizeKB": 179.0
+      },
+      {
+        "id": "garhmukteshwar",
+        "name": "Garhmukteshwar",
+        "centerLon": 78.09032,
+        "centerLat": 28.78839,
+        "file": "detail_tiles/garhmukteshwar_s2_2016.jpg",
+        "uvBounds": [
+          0.069217,
+          0.702931,
+          0.118153,
+          0.740265
+        ],
+        "sizeKB": 191.9
+      },
+      {
+        "id": "narora",
+        "name": "Narora Barrage",
+        "centerLon": 78.39973,
+        "centerLat": 28.19168,
+        "file": "detail_tiles/narora_s2_2016.jpg",
+        "uvBounds": [
+          0.135049,
+          0.589272,
+          0.183985,
+          0.626606
+        ],
+        "sizeKB": 205.1
+      },
+      {
+        "id": "ramganga_confluence",
+        "name": "Ramganga Confluence",
+        "centerLon": 79.86512,
+        "centerLat": 27.175,
+        "file": "detail_tiles/ramganga_confluence_s2_2016.jpg",
+        "uvBounds": [
+          0.446834,
+          0.395619,
+          0.49577,
+          0.432952
+        ],
+        "sizeKB": 244.4
+      },
+      {
+        "id": "kannauj",
+        "name": "Kannauj",
+        "centerLon": 79.92017,
+        "centerLat": 27.05363,
+        "file": "detail_tiles/kannauj_s2_2016.jpg",
+        "uvBounds": [
+          0.458547,
+          0.372501,
+          0.507483,
+          0.409834
+        ],
+        "sizeKB": 259.2
+      },
+      {
+        "id": "bithoor",
+        "name": "Bithoor",
+        "centerLon": 80.27223,
+        "centerLat": 26.60081,
+        "file": "detail_tiles/bithoor_s2_2016.jpg",
+        "uvBounds": [
+          0.533453,
+          0.28625,
+          0.582389,
+          0.323583
+        ],
+        "sizeKB": 247.7
+      },
+      {
+        "id": "kanpur",
+        "name": "Kanpur",
+        "centerLon": 80.32176,
+        "centerLat": 26.46091,
+        "file": "detail_tiles/kanpur_s2_2016.jpg",
+        "uvBounds": [
+          0.543991,
+          0.259602,
+          0.592928,
+          0.296935
+        ],
+        "sizeKB": 249.5
+      },
+      {
+        "id": "sangam",
+        "name": "Prayagraj Sangam",
+        "centerLon": 81.89314,
+        "centerLat": 25.42093,
+        "file": "detail_tiles/sangam_s2_2016.jpg",
+        "uvBounds": [
+          0.878328,
+          0.06151,
+          0.927264,
+          0.098844
+        ],
+        "sizeKB": 237.7
+      }
+    ],
+    "detailPatchMaxDistM": 95000.0,
+    "detailPatchRadiusDeg": 0.25,
+    "base4KUpgradeDistM": 140000.0,
+    "imageryEditions": {
+      "2016": {
+        "label": "Sentinel-2 Cloudless 2016 (EOX, CC BY 4.0)",
+        "satelliteHigh": "sentinel2_2016_4096.jpg",
+        "satelliteBalanced": "sentinel2_2016_2048.jpg",
+        "detailSuffix": "_s2_2016.jpg",
+        "attributionShort": "Sentinel-2 cloudless (s2maps.eu) by EOX — Copernicus 2016–17 (CC BY 4.0)",
+        "attributionFull": "Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017) — Licensed under CC BY 4.0.",
+        "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)"
+      }
+    },
+    "defaultImageryEdition": "2016"
+  },
+  "datasets": {
+    "rivers": "rivers.json",
+    "glaciers": "glaciers.json",
+    "waterBodies": "water_bodies.json",
+    "landmarks": [
+      "places.json",
+      "peaks.json",
+      "glaciers_valleys.json",
+      "dams_ghats_temples.json"
+    ],
+    "sources": "sources.json"
+  },
+  "restartLabel": "Restart at Haridwar (0 km)",
+  "closingCallout": {
+    "hi": "नक्शा यहाँ समाप्त होता है, गंगा आगे वाराणसी की ओर बहती है",
+    "en": "The map ends here. The Ganga flows on towards Varanasi."
+  },
+  "wideEndView": {
+    "camLon": 81.55,
+    "camLat": 24.75,
+    "camAltM": 88000.0,
+    "lookLon": 81.9,
+    "lookLat": 25.44,
+    "lookAltM": 900.0
+  },
+  "tour": {
+    "id": "haridwar-prayagraj-tour",
+    "buttonLabel": "Prayagraj Tour",
+    "buttonLabelHi": "प्रयागराज यात्रा",
+    "pauseDurationSec": 3.5,
+    "waitForStopCalloutOnScreen": true,
+    "stops": [
+      {
+        "id": "haridwar",
+        "name": "Haridwar",
+        "nameHi": "हरिद्वार",
+        "nameHiSource": "OSM name:hi",
+        "subtitle": "Where the Ganga leaves the Himalayan foothills for the plains",
+        "lon": 78.18,
+        "lat": 29.957,
+        "camOffsetKm": [
+          -14.0,
+          11.0,
+          18.0
+        ],
+        "osmId": "node/1211180500",
+        "primaryRiver": "Ganga",
+        "primaryRiverHi": "गंगा",
+        "primaryColor": "#e2e8f0",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#38bdf8",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 288.4,
+        "riverKm": 0.0,
+        "order": 1
+      },
+      {
+        "id": "bijnor",
+        "name": "Bijnor",
+        "nameHi": "बिजनौर",
+        "nameHiSource": "OSM name:hi",
+        "subtitle": "Upper Gangetic Plain city near Madhya Ganga Barrage",
+        "lon": 78.13714,
+        "lat": 29.36952,
+        "camOffsetKm": [
+          -22.0,
+          14.5,
+          24.0
+        ],
+        "osmId": "node/1209740205",
+        "primaryRiver": "Ganga",
+        "primaryRiverHi": "गंगा",
+        "primaryColor": "#e2e8f0",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#38bdf8",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 215.0,
+        "riverKm": 84.7,
+        "order": 2
+      },
+      {
+        "id": "garhmukteshwar",
+        "name": "Garhmukteshwar",
+        "nameHi": "गढ़मुक्तेश्वर",
+        "nameHiSource": "OSM name:hi",
+        "subtitle": "Ancient Ganga pilgrimage town on the western bank",
+        "lon": 78.09032,
+        "lat": 28.78839,
+        "camOffsetKm": [
+          -16.0,
+          12.0,
+          20.0
+        ],
+        "osmId": "node/1282062667",
+        "primaryRiver": "Ganga",
+        "primaryRiverHi": "गंगा",
+        "primaryColor": "#e2e8f0",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#38bdf8",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 197.3,
+        "riverKm": 162.0,
+        "order": 3
+      },
+      {
+        "id": "narora",
+        "name": "Narora Barrage",
+        "nameHi": "नरौरा बैराज",
+        "nameHiSource": "provided by editor",
+        "subtitle": "Major barrage & Lower Ganga Canal headworks",
+        "lon": 78.39973,
+        "lat": 28.19168,
+        "camOffsetKm": [
+          -15.0,
+          11.0,
+          19.0
+        ],
+        "osmId": "way/134503530",
+        "primaryRiver": "Ganga",
+        "primaryRiverHi": "गंगा",
+        "primaryColor": "#e2e8f0",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#38bdf8",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 178.6,
+        "riverKm": 243.7,
+        "order": 4
+      },
+      {
+        "id": "ramganga_confluence",
+        "name": "Ramganga Confluence",
+        "nameHi": "रामगंगा संगम",
+        "nameHiSource": "provided by editor",
+        "subtitle": "Left-bank Himalayan tributary Ramganga joins the Ganga",
+        "lon": 79.86512,
+        "lat": 27.175,
+        "camOffsetKm": [
+          -18.0,
+          14.0,
+          22.0
+        ],
+        "osmId": "relation/6722174",
+        "joiningRiver": "Ramganga",
+        "joiningRiverHi": "",
+        "joiningColor": "#34d399",
+        "primaryRiver": "Ganga",
+        "primaryRiverHi": "गंगा",
+        "primaryColor": "#e2e8f0",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 126.5,
+        "riverKm": 471.9,
+        "order": 5
+      },
+      {
+        "id": "kannauj",
+        "name": "Kannauj",
+        "nameHi": "कन्नौज",
+        "nameHiSource": "OSM name:hi",
+        "subtitle": "Historic river city where the Kali (East) joins the Ganga",
+        "lon": 79.92017,
+        "lat": 27.05363,
+        "camOffsetKm": [
+          -17.0,
+          13.0,
+          21.0
+        ],
+        "osmId": "node/1180631459",
+        "primaryRiver": "Ganga",
+        "primaryRiverHi": "गंगा",
+        "primaryColor": "#e2e8f0",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#38bdf8",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 123.2,
+        "riverKm": 495.9,
+        "order": 6
+      },
+      {
+        "id": "bithoor",
+        "name": "Bithoor",
+        "nameHi": "बिठूर",
+        "nameHiSource": "OSM name:hi",
+        "subtitle": "Sacred riverside town & ghats upstream of Kanpur",
+        "lon": 80.27223,
+        "lat": 26.60081,
+        "camOffsetKm": [
+          -14.0,
+          10.5,
+          18.0
+        ],
+        "osmId": "node/2876633626",
+        "primaryRiver": "Ganga",
+        "primaryRiverHi": "गंगा",
+        "primaryColor": "#e2e8f0",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#38bdf8",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 113.8,
+        "riverKm": 561.2,
+        "order": 7
+      },
+      {
+        "id": "kanpur",
+        "name": "Kanpur",
+        "nameHi": "कानपुर",
+        "nameHiSource": "OSM name:hi",
+        "subtitle": "Major industrial & historic metropolis along the Ganga",
+        "lon": 80.32176,
+        "lat": 26.46091,
+        "camOffsetKm": [
+          -18.0,
+          13.0,
+          22.0
+        ],
+        "osmId": "node/1180652177",
+        "primaryRiver": "Ganga",
+        "primaryRiverHi": "गंगा",
+        "primaryColor": "#e2e8f0",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#38bdf8",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 111.3,
+        "riverKm": 576.1,
+        "order": 8
+      },
+      {
+        "id": "sangam",
+        "name": "Prayagraj Sangam",
+        "nameHi": "प्रयागराज संगम",
+        "nameHiSource": "provided by editor",
+        "subtitle": "Triveni Sangam — confluence of the Ganga and the Yamuna",
+        "lon": 81.89314,
+        "lat": 25.42093,
+        "camOffsetKm": [
+          -20.0,
+          14.5,
+          24.0
+        ],
+        "osmId": "node/958479027",
+        "joiningRiver": "Yamuna",
+        "joiningRiverHi": "यमुना",
+        "joiningColor": "#38bdf8",
+        "callout": {
+          "hi": "यहाँ गंगा और यमुना मिलती हैं। परंपरा के अनुसार सरस्वती भी यहीं मिलती है।",
+          "en": "Here the Ganga meets the Yamuna. By tradition, the Saraswati joins here too."
+        },
+        "primaryRiver": "Ganga",
+        "primaryRiverHi": "गंगा",
+        "primaryColor": "#e2e8f0",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 74.8,
+        "riverKm": 822.4,
+        "order": 9
+      }
+    ]
+  },
+  "cameraBookmarks": [
+    {
+      "id": "overview",
+      "label": "Overview",
+      "targetLon": 80.02,
+      "targetLat": 27.14,
+      "camOffsetKm": [
+        -12.0,
+        780.0,
+        490.0
+      ]
+    },
+    {
+      "id": "haridwar",
+      "label": "Haridwar",
+      "targetLon": 78.18,
+      "targetLat": 29.957,
+      "camOffsetKm": [
+        -14.0,
+        11.0,
+        18.0
+      ]
+    },
+    {
+      "id": "bijnor",
+      "label": "Bijnor",
+      "targetLon": 78.13714,
+      "targetLat": 29.36952,
+      "camOffsetKm": [
+        -22.0,
+        14.5,
+        24.0
+      ]
+    },
+    {
+      "id": "garhmukteshwar",
+      "label": "Garh.",
+      "targetLon": 78.09032,
+      "targetLat": 28.78839,
+      "camOffsetKm": [
+        -16.0,
+        12.0,
+        20.0
+      ]
+    },
+    {
+      "id": "narora",
+      "label": "Narora",
+      "targetLon": 78.39973,
+      "targetLat": 28.19168,
+      "camOffsetKm": [
+        -15.0,
+        11.0,
+        19.0
+      ]
+    },
+    {
+      "id": "ramganga_confluence",
+      "label": "Ramganga",
+      "targetLon": 79.86512,
+      "targetLat": 27.175,
+      "camOffsetKm": [
+        -18.0,
+        14.0,
+        22.0
+      ]
+    },
+    {
+      "id": "kannauj",
+      "label": "Kannauj",
+      "targetLon": 79.92017,
+      "targetLat": 27.05363,
+      "camOffsetKm": [
+        -17.0,
+        13.0,
+        21.0
+      ]
+    },
+    {
+      "id": "bithoor",
+      "label": "Bithoor",
+      "targetLon": 80.27223,
+      "targetLat": 26.60081,
+      "camOffsetKm": [
+        -14.0,
+        10.5,
+        18.0
+      ]
+    },
+    {
+      "id": "kanpur",
+      "label": "Kanpur",
+      "targetLon": 80.32176,
+      "targetLat": 26.46091,
+      "camOffsetKm": [
+        -18.0,
+        13.0,
+        22.0
+      ]
+    },
+    {
+      "id": "sangam",
+      "label": "Sangam",
+      "targetLon": 81.89314,
+      "targetLat": 25.42093,
+      "camOffsetKm": [
+        -20.0,
+        14.5,
+        24.0
+      ]
+    }
+  ]
+}

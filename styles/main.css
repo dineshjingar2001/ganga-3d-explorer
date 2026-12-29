@@ -297,6 +297,24 @@ html, body {
   margin-bottom: 3px;
 }
 
+.exag-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #fde68a;
+  background: rgba(180, 83, 9, 0.28);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  border-radius: 6px;
+  padding: 2px 7px;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .exag-badge {
+    font-size: 9px;
+    padding: 2px 5px;
+  }
+}
+
 .prayag-card-title {
   font-size: 12px;
   font-weight: 800;
@@ -1534,7 +1552,25 @@ html, body {
     min-width: 112px;
     padding: 4px 7px;
   }
-  .prayag-card-title {
+  .exag-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #fde68a;
+  background: rgba(180, 83, 9, 0.28);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  border-radius: 6px;
+  padding: 2px 7px;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .exag-badge {
+    font-size: 9px;
+    padding: 2px 5px;
+  }
+}
+
+.prayag-card-title {
     font-size: 10.5px;
   }
   .prayag-card-ele,

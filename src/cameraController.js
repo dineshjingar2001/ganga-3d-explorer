@@ -33,7 +33,7 @@ export class CameraController {
     this.controls.dampingFactor = 0.065;
     this.controls.screenSpacePanning = false;
     this.controls.minDistance = 900;
-    this.controls.maxDistance = 240000;
+    this.controls.maxDistance = reachData.region.maxOrbitDistanceM || 240000;
     this.controls.maxPolarAngle = Math.PI * 0.488;
     this.controls.zoomSpeed = 1.05;
     this.controls.rotateSpeed = 0.72;
@@ -61,7 +61,7 @@ export class CameraController {
       mode: "river", // "river" | "tour"
       progress: 0.0,
       speedMultiplier: 1.0,
-      baseDurationSec: reachData.region.tour ? 44.0 : 76.0,
+      baseDurationSec: reachData.region.flyDurationSec || (reachData.region.tour ? 44.0 : 76.0),
       totalKm: reachData.rivers.rishikeshKm || 215.0,
       confluenceKm: lastConf?.riverKm ?? lastConf?.riverKmFromGaumukh ?? 209.39,
       upperRiverName:
@@ -126,7 +126,7 @@ export class CameraController {
       }
     }
 
-    const stepKm = 0.6;
+    const stepKm = this.reachData.region.flyStepKm || 0.6;
     const uniformPts = [];
     let nextKm = 0.0;
     for (let i = 0; i < rawChain.length; i++) {
@@ -175,15 +175,17 @@ export class CameraController {
       dx /= dLen;
       dz /= dLen;
 
-      const camX = curr.x + dx * 4000.0;
-      const camZ = curr.z + dz * 4000.0;
+      const camBackM = this.reachData.region.flyCamBackM || 4000.0;
+      const camHeightM = this.reachData.region.flyCamHeightM || 1650.0;
+      const camX = curr.x + dx * camBackM;
+      const camZ = curr.z + dz * camBackM;
 
       let maxRidgeY = curr.y;
       for (const [ox, oz] of [[0, 0], [500, 0], [-500, 0], [0, 500], [0, -500]]) {
         maxRidgeY = Math.max(maxRidgeY, this.terrain.sampleMeshHeight(camX + ox, camZ + oz, true));
       }
 
-      const desiredY = Math.max(curr.y + 1650.0, maxRidgeY + 500.0);
+      const desiredY = Math.max(curr.y + camHeightM, maxRidgeY + 500.0);
       camNodes.push(new THREE.Vector3(camX, desiredY, camZ));
     }
 
@@ -273,7 +275,8 @@ export class CameraController {
     if (restart || this.flight.progress >= this.flight.tourStops[this.flight.tourStops.length - 1].t - 0.002) {
       // Begin ~14 km upstream of Vishnuprayag along upper Alaknanda so we fly cleanly into Prayag #1
       const firstT = this.flight.tourStops[0].t;
-      this.flight.progress = Math.max(0.0, firstT - 0.085);
+      const approachOff = this.reachData.region.tourApproachOffset ?? 0.085;
+      this.flight.progress = Math.max(0.0, firstT - approachOff);
       this.flight.nextStopIdx = 0;
     } else {
       // Resume toward the next upcoming Prayag downstream of current progress
@@ -425,7 +428,8 @@ export class CameraController {
       lookPos.lerp(wideLookPos, endBlend);
     }
 
-    const minGround = this.terrain.sampleMeshHeight(camPos.x, camPos.z, true) + 270.0;
+    const minGroundClear = this.reachData.region.flyMinGroundM || 270.0;
+    const minGround = this.terrain.sampleMeshHeight(camPos.x, camPos.z, true) + minGroundClear;
     if (camPos.y < minGround) camPos.y = minGround;
 
     this.camera.position.copy(camPos);

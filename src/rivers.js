@@ -34,6 +34,7 @@ export class RiverSystem {
     this.uniforms = {
       uTime: { value: 0.0 },
       uCamPos: { value: new THREE.Vector3() },
+      uViewBiasMax: { value: reachData.region.ribbonViewBiasMaxM || 42.0 },
     };
 
     this.riverMaterial = this._createRiverGlowMaterial();
@@ -44,10 +45,13 @@ export class RiverSystem {
 
     const mainSpecs = [];
     const tribSpecs = [];
+    const overviewSpecs = [];
 
     for (const r of this.riversData.rivers) {
       if (r.hidden) continue;
-      if (r.role === "tributary") {
+      if (r.overviewFadeNearM) {
+        overviewSpecs.push(r);
+      } else if (r.role === "tributary") {
         tribSpecs.push(r);
       } else {
         mainSpecs.push(r);
@@ -58,6 +62,19 @@ export class RiverSystem {
     if (this.mainRiversMesh) {
       this.mainRiversMesh.renderOrder = 4;
       this.group.add(this.mainRiversMesh);
+    }
+
+    if (overviewSpecs.length) {
+      const ovMesh = this._buildMergedRibbonMesh(overviewSpecs, 1.0);
+      if (ovMesh) {
+        const s0 = overviewSpecs[0];
+        ovMesh.material = this._createOverviewFadeRibbonMaterial(
+          s0.overviewFadeNearM || 65000.0,
+          s0.overviewFadeFarM || 150000.0
+        );
+        ovMesh.renderOrder = 4;
+        this.group.add(ovMesh);
+      }
     }
 
     this.tributariesMesh = this._buildMergedRibbonMesh(tribSpecs, 0.65);
@@ -87,10 +104,11 @@ export class RiverSystem {
     this.uniforms.uTime.value = elapsedSec;
     this.uniforms.uCamPos.value.copy(camera.position);
 
+    const maxBeaconScale = this.reachData.region.beaconScaleMax || 2.25;
     for (let idx = 0; idx < this.confluenceBeacons.length; idx++) {
       const bObj = this.confluenceBeacons[idx];
       const dist = camera.position.distanceTo(bObj.group.position);
-      const s = THREE.MathUtils.clamp(dist / 36000.0, 0.28, 2.25);
+      const s = THREE.MathUtils.clamp(dist / 36000.0, 0.28, maxBeaconScale);
       bObj.group.scale.setScalar(s);
 
       const phaseOffset = idx * 0.21;
@@ -147,10 +165,10 @@ export class RiverSystem {
       pts = next;
     }
 
-    // 3. Resample evenly every ~42m (finer than 65m terrain cells -> zero mid-segment terrain clipping)
+    // 3. Resample evenly (default 42m for mountain reaches; configurable for 582km plains reaches)
     const resampled = [pts[0]];
     let accum = 0;
-    const step = 42.0;
+    const step = this.reachData.region.ribbonResampleStepM || 42.0;
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1];
       const b = pts[i];
@@ -211,9 +229,9 @@ export class RiverSystem {
       //  - Cap:   ty + 28.5 m (strictly < 30 m ceiling; absorbs small uphill DEM bumps without floating >30m)
       const terrYArr = new Float32Array(n);
       const smoothCenterY = new Float32Array(n);
-      const minClear = 4.5;
-      const maxClear = 28.5;
-      const targetClear = 8.5;
+      const maxClear = this.reachData.region.ribbonMaxClearM || 28.5;
+      const minClear = maxClear > 50 ? 28.0 : 4.5;
+      const targetClear = maxClear > 50 ? 46.0 : 8.5;
 
       for (let i = 0; i < n; i++) {
         terrYArr[i] = this.terrain.sampleMeshHeight(smoothPts[i].x, smoothPts[i].z, true);
@@ -614,7 +632,7 @@ export class RiverSystem {
     const classifyWaterVertex = (x, z, wbKind, isApproxFill) => {
       if (isApproxFill) return [0.0, 0.0]; // Main Ganga gap-fill ribbon: always silver-white
       if (wbKind === "canal") return [1.0, 0.0]; // Standalone OSM canal polygon: always blue
-      if (!gangaChain.length) return [0.0, 0.0];
+      if (!gangaChain.length || (!blueChains.length && !chilaChain.length)) return [0.0, 0.0];
 
       const dGanga = minDistToChain(x, z, gangaChain);
       let dBlue = Infinity;
@@ -761,10 +779,14 @@ export class RiverSystem {
       return g;
     };
 
+    const waterLiftBase = this.reachData.region.waterLiftM || 5.6;
+    const waterFillLiftBase = this.reachData.region.waterFillLiftM || 4.6;
+    const isLargePlains = waterLiftBase > 15.0;
+
     for (const wb of list) {
       if (wb.mode === "draped" && wb.approximateWidth && Array.isArray(wb.centerline) && wb.centerline.length >= 2) {
         const halfW = (wb.widthMeters || 76) * 0.5;
-        const stripGeom = buildCenterlineStripGeom(wb.centerline, halfW, 4.6);
+        const stripGeom = buildCenterlineStripGeom(wb.centerline, halfW, waterFillLiftBase);
         if (stripGeom) {
           const mesh = new THREE.Mesh(stripGeom, drapedRiverFillMat);
           mesh.renderOrder = 3;
@@ -805,8 +827,8 @@ export class RiverSystem {
       if (wb.mode === "draped") {
         const isFill = Boolean(wb.approximateWidth);
         const isCanal = wb.kind === "canal";
-        const liftM = isCanal ? 6.4 : isFill ? 4.6 : 5.6;
-        const maxEdge = isFill ? 90.0 : 95.0;
+        const liftM = isCanal ? waterLiftBase + 0.8 : isFill ? waterFillLiftBase : waterLiftBase;
+        const maxEdge = isLargePlains ? 450.0 : isFill ? 90.0 : 95.0;
         const drapedGeom = subdivideAndDrape(rawGeom, maxEdge, liftM, wb.kind || "river", isFill);
         rawGeom.dispose();
         const mat = isFill ? drapedRiverFillMat : drapedRiverMat;
@@ -1032,6 +1054,7 @@ export class RiverSystem {
       polygonOffsetUnits: -4,
       side: THREE.DoubleSide,
       vertexShader: /* glsl */ `
+        uniform float uViewBiasMax;
         attribute vec4 aColor;
         varying vec2 vUv;
         varying vec4 vColor;
@@ -1042,11 +1065,11 @@ export class RiverSystem {
           vColor = aColor;
           vec4 worldPos = modelMatrix * vec4(position, 1.0);
 
-          // Gentle view-ray lift (capped at 36m) prevents edges from cutting into canyon slopes
+          // Gentle view-ray lift prevents edges from cutting into canyon slopes
           // while preserving true occlusion behind mountain ridges
           vec3 toCam = cameraPosition - worldPos.xyz;
           float camDist = length(toCam);
-          float viewBias = clamp(camDist * 0.0022, 12.0, 42.0);
+          float viewBias = clamp(camDist * 0.0022, 12.0, uViewBiasMax);
           worldPos.xyz += (toCam / max(camDist, 1.0)) * viewBias;
 
           vec4 mvPos = viewMatrix * worldPos;
@@ -1084,6 +1107,65 @@ export class RiverSystem {
           float alpha = clamp((core * mix(0.86, 0.95, distBoost) + softGlow * mix(0.38, 0.52, distBoost)) * vColor.a, 0.0, 0.95);
           alpha *= (1.0 - smoothstep(0.76, 1.0, d));
 
+          if (alpha < 0.01) discard;
+          gl_FragColor = vec4(col, alpha);
+        }
+      `,
+    });
+  }
+
+  _createOverviewFadeRibbonMaterial(fadeNearM, fadeFarM) {
+    return new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: this.uniforms.uTime,
+        uViewBiasMax: this.uniforms.uViewBiasMax,
+        uFadeNear: { value: fadeNearM },
+        uFadeFar: { value: fadeFarM },
+      },
+      transparent: true,
+      blending: THREE.NormalBlending,
+      depthWrite: false,
+      depthTest: true,
+      polygonOffset: true,
+      polygonOffsetFactor: -4,
+      polygonOffsetUnits: -4,
+      side: THREE.DoubleSide,
+      vertexShader: /* glsl */ `
+        uniform float uViewBiasMax;
+        attribute vec4 aColor;
+        varying vec2 vUv;
+        varying vec4 vColor;
+        varying float vDist;
+        void main() {
+          vUv = uv;
+          vColor = aColor;
+          vec4 worldPos = modelMatrix * vec4(position, 1.0);
+          vec3 toCam = cameraPosition - worldPos.xyz;
+          float camDist = length(toCam);
+          float viewBias = clamp(camDist * 0.0022, 24.0, uViewBiasMax);
+          worldPos.xyz += (toCam / max(camDist, 1.0)) * viewBias;
+          vec4 mvPos = viewMatrix * worldPos;
+          vDist = -mvPos.z;
+          gl_Position = projectionMatrix * mvPos;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform float uTime;
+        uniform float uFadeNear;
+        uniform float uFadeFar;
+        varying vec2 vUv;
+        varying vec4 vColor;
+        varying float vDist;
+        void main() {
+          float ovMask = smoothstep(uFadeNear, uFadeFar, vDist);
+          if (ovMask < 0.01) discard;
+          float d = abs(vUv.x - 0.5) * 2.0;
+          float core = 1.0 - smoothstep(0.22, 0.72, d);
+          float soft = exp(-d * d * 2.6);
+          float flow = 0.94 + 0.08 * (0.5 + 0.5 * sin(vUv.y * 0.9 - uTime * 2.0));
+          vec3 col = mix(vColor.rgb * 0.94, vec3(0.96, 0.98, 1.0), core * 0.45) * flow;
+          float alpha = clamp((core * 0.92 + soft * 0.45) * ovMask * vColor.a, 0.0, 0.94);
+          alpha *= (1.0 - smoothstep(0.78, 1.0, d));
           if (alpha < 0.01) discard;
           gl_FragColor = vec4(col, alpha);
         }

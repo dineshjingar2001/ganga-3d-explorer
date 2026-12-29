@@ -137,6 +137,7 @@ class GangaExplorerApp {
     });
     const sky = new THREE.Mesh(skyGeom, skyMat);
     sky.renderOrder = -10;
+    this.skyMesh = sky;
     this.scene.add(sky);
   }
 
@@ -232,9 +233,23 @@ class GangaExplorerApp {
     this.terrain = new TerrainSystem(this.scene, this.renderer, this.reachData);
     await this.terrain.loadTextures(this.quality, (pct, msg) => this._setProgress(pct, msg));
 
-    // Apply current UI vertical scale and High Noon sun sliders
-    const exagVal = parseFloat(document.getElementById("exaggeration-select")?.value || "1.0");
-    this.terrain.verticalScale = exagVal;
+    // Adjust camera far clip & sky dome cleanly for continental-scale reaches (existing 3 reaches stay 420 km)
+    const camFar = this.reachData.region.cameraFarM || 420000;
+    this.camera.far = camFar;
+    this.camera.near = camFar > 600000 ? 350 : 160;
+    this.camera.updateProjectionMatrix();
+    if (this.skyMesh) {
+      this.skyMesh.scale.setScalar(camFar / 420000);
+    }
+
+    // Apply reach default vertical scale (1.0x for mountain reaches, Nx for flat plains reaches)
+    const exagSel = document.getElementById("exaggeration-select");
+    const defaultExag = this.reachData.region.defaultVerticalScale || 1.0;
+    if (exagSel) {
+      exagSel.value = defaultExag.toFixed(1);
+    }
+    this.terrain.setVerticalScale(defaultExag);
+    this._updateExagBadge(defaultExag);
     const sunAz = parseFloat(document.getElementById("sun-azimuth")?.value || "185");
     const sunEl = parseFloat(document.getElementById("sun-elevation")?.value || "72");
     this.terrain.setSunAngles(sunAz, sunEl);
@@ -391,6 +406,10 @@ class GangaExplorerApp {
   _populateCredits() {
     const list = document.getElementById("credits-list");
     list.innerHTML = "";
+    const introCode = document.querySelector("#credits-modal .modal-intro code");
+    if (introCode && this.activeReachId) {
+      introCode.textContent = `data/reaches/${this.activeReachId}/`;
+    }
 
     // Terrain elevation adjustment disclosure
     const adjNote = this.reachData.sources.terrainAdjustmentNote || "Riverbeds slightly adjusted so rivers flow downhill.";
@@ -406,7 +425,10 @@ class GangaExplorerApp {
     list.appendChild(noteCard);
 
     // Show exact river lengths on this map, explicitly marking edge-cut rivers as "shown on this map"
-    const mainRivers = (this.reachData.rivers.rivers || []).filter((r) => !r.hidden && r.role !== "tributary");
+    const showAllInCredits = Boolean(this.reachData.rivers.showTributariesInCredits);
+    const mainRivers = (this.reachData.rivers.rivers || []).filter(
+      (r) => !r.hidden && (showAllInCredits || r.role !== "tributary")
+    );
     if (mainRivers.length) {
       const riverCard = document.createElement("div");
       riverCard.className = "credit-item";
@@ -596,6 +618,7 @@ class GangaExplorerApp {
     exagSelect.addEventListener("change", () => {
       const scale = parseFloat(exagSelect.value);
       this.terrain.setVerticalScale(scale);
+      this._updateExagBadge(scale);
       this.rivers.build();
       this.labels.refreshWorldElevations();
       this.camCtrl.buildRiverFlightPath();
@@ -695,6 +718,23 @@ class GangaExplorerApp {
 
     this.renderer.domElement.addEventListener("dblclick", (e) => this._onTerrainDoubleClick(e));
     this._bindCreditsModal();
+  }
+
+  _updateExagBadge(scale) {
+    const badge = document.getElementById("exag-badge");
+    const div = document.getElementById("exag-divider");
+    if (!badge || !div) return;
+    const show = Boolean(this.reachData?.region?.showExaggerationBadge) || scale > 1.01;
+    if (show && scale > 1.01) {
+      const txt = Number.isInteger(scale) ? `${scale}x` : `${scale}x`;
+      badge.textContent = `Height exaggerated ${txt}`;
+      badge.classList.remove("hidden");
+      div.classList.remove("hidden");
+    } else {
+      badge.classList.add("hidden");
+      div.classList.add("hidden");
+    }
+    this.labels?.updateSafeZones();
   }
 
   _updateImageryEditionUI() {
@@ -967,6 +1007,9 @@ class GangaExplorerApp {
     const elapsed = this.clock.elapsedTime;
 
     this.camCtrl.update(dt);
+    if (this.skyMesh && this.camera.far > 600000) {
+      this.skyMesh.position.copy(this.camera.position);
+    }
     this.rivers.update(elapsed, this.camera);
 
     // For Gangotri-Rishikesh & Rishikesh-Haridwar tours: trigger stop callout ONLY after camera stops AND place is on screen

@@ -51,10 +51,20 @@
       ]
     },
     {
-      "id": "rishikesh-prayagraj",
-      "name": "Rishikesh to Prayagraj (Upper Indo-Gangetic Plains)",
-      "status": "extensible_slot",
-      "path": "data/reaches/rishikesh-prayagraj/region.json"
+      "id": "haridwar-prayagraj",
+      "name": "Haridwar to Prayagraj",
+      "nameEn": "Haridwar to Prayagraj",
+      "nameHi": "हरिद्वार से प्रयागराज",
+      "status": "active",
+      "path": "data/reaches/haridwar-prayagraj/region.json",
+      "riverKmSpan": [
+        0,
+        915.7
+      ],
+      "elevationSpanM": [
+        65,
+        6954
+      ]
     },
     {
       "id": "prayagraj-sundarbans",

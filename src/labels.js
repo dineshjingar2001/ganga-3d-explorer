@@ -32,8 +32,10 @@ export class LabelSystem {
   constructor(containerEl, terrain, reachData, onSelectLandmark) {
     this.container = containerEl;
     this.terrain = terrain;
+    this.reachData = reachData;
     this.projector = reachData.projector;
     this.landmarks = reachData.landmarks;
+    this.distScale = reachData.region?.labelDistScale || 1.0;
     this.onSelectLandmark = onSelectLandmark;
 
     this.activeCategory = "all";
@@ -59,10 +61,31 @@ export class LabelSystem {
   }
 
   updateSafeZones() {
+    const mapWidgetsEl = document.getElementById("map-widgets");
+    const hudCenterEl = document.querySelector("#top-hud .hud-center");
+    if (mapWidgetsEl) {
+      if (window.innerWidth > 720 && hudCenterEl) {
+        mapWidgetsEl.style.top = "";
+        const cRect = hudCenterEl.getBoundingClientRect();
+        const wRect = mapWidgetsEl.getBoundingClientRect();
+        if (cRect.right > wRect.left - 10 && cRect.bottom > wRect.top - 4 && cRect.top < wRect.bottom + 4) {
+          mapWidgetsEl.style.top = `${Math.ceil(cRect.bottom) + 8}px`;
+        }
+      } else {
+        mapWidgetsEl.style.top = "";
+      }
+    }
     const hudRect = this.topHudEl ? this.topHudEl.getBoundingClientRect() : null;
     if (hudRect) {
-      this._cachedSafeTop = Math.max(56, Math.ceil(hudRect.bottom) + 10);
-      const calloutTop = `${Math.ceil(hudRect.bottom) + 10}px`;
+      let topLimit = Math.ceil(hudRect.bottom) + 10;
+      let calloutTopPx = Math.ceil(hudRect.bottom) + 10;
+      if (window.innerWidth > 720 && mapWidgetsEl && mapWidgetsEl.style.top) {
+        const mwBot = Math.ceil(mapWidgetsEl.getBoundingClientRect().bottom) + 8;
+        topLimit = Math.max(topLimit, mwBot);
+        calloutTopPx = Math.max(calloutTopPx, mwBot);
+      }
+      this._cachedSafeTop = Math.max(56, topLimit);
+      const calloutTop = `${calloutTopPx}px`;
       const devEl = document.getElementById("devprayag-callout");
       const endEl = document.getElementById("river-end-callout");
       if (devEl) devEl.style.top = calloutTop;
@@ -71,7 +94,6 @@ export class LabelSystem {
     const dockH = this.flightDockEl && !this.flightDockEl.classList.contains("hidden") ? this.flightDockEl.offsetHeight : 0;
     const filterH = this.filterBarEl ? this.filterBarEl.offsetHeight : 0;
     let bottomReserve = dockH > 0 ? dockH + filterH + 38 : filterH + 38;
-    const mapWidgetsEl = document.getElementById("map-widgets");
     if (window.innerWidth <= 720 && mapWidgetsEl) {
       const mwRect = mapWidgetsEl.getBoundingClientRect();
       if (mwRect.height > 0) {
@@ -208,10 +230,15 @@ export class LabelSystem {
     const outName = lm.outRiver === "Ganga" ? this._formatName("Ganga", lm.outRiverHi) : "";
     const outSuffix = outName ? ` &rarr; ${outName}` : "";
 
+    const rightStat =
+      lm.showKmInCard && typeof lm.riverKm === "number"
+        ? `km ${Math.round(lm.riverKm)}`
+        : `${lm.displayElevationM.toLocaleString()} m`;
+
     card.innerHTML = `
       <div class="prayag-card-head">
         <span class="prayag-card-title"><span style="color:${lm.joiningColor || "#fbbf24"}">\u2726</span> ${titleTxt}</span>
-        <span class="prayag-card-ele">${lm.displayElevationM.toLocaleString()} m</span>
+        <span class="prayag-card-ele">${rightStat}</span>
       </div>
       <div class="prayag-card-rivers">
         <span class="river-dot" style="background:${lm.primaryColor || "#38e8ff"}"></span>
@@ -334,14 +361,15 @@ export class LabelSystem {
     this._projScreenMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     this._frustum.setFromProjectionMatrix(this._projScreenMatrix);
 
+    const ds = this.distScale || 1.0;
     let globalMaxTier = 1;
-    if (orbitDistM < 18500) globalMaxTier = 4;
-    else if (orbitDistM < 44000) globalMaxTier = 3;
-    else if (orbitDistM < 96000) globalMaxTier = 2;
+    if (orbitDistM < 18500 * ds) globalMaxTier = 4;
+    else if (orbitDistM < 44000 * ds) globalMaxTier = 3;
+    else if (orbitDistM < 96000 * ds) globalMaxTier = 2;
 
     const filterTierBonus = this.activeCategory === "all" ? 0 : 1;
     const effectiveGlobalTier = Math.min(4, globalMaxTier + filterTierBonus);
-    const distMultiplier = this.activeCategory === "all" ? 1.0 : 1.85;
+    const distMultiplier = (this.activeCategory === "all" ? 1.0 : 1.85) * ds;
 
     let safeTop = this._cachedSafeTop;
     const activeCallout =
