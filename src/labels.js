@@ -76,13 +76,22 @@ export class LabelSystem {
       }
     }
     const hudRect = this.topHudEl ? this.topHudEl.getBoundingClientRect() : null;
+    this._mapWidgetExclusionBox = null;
     if (hudRect) {
       let topLimit = Math.ceil(hudRect.bottom) + 10;
       let calloutTopPx = Math.ceil(hudRect.bottom) + 10;
       if (window.innerWidth > 720 && mapWidgetsEl && mapWidgetsEl.style.top) {
-        const mwBot = Math.ceil(mapWidgetsEl.getBoundingClientRect().bottom) + 8;
-        topLimit = Math.max(topLimit, mwBot);
+        const mwRect = mapWidgetsEl.getBoundingClientRect();
+        const mwBot = Math.ceil(mwRect.bottom) + 8;
         calloutTopPx = Math.max(calloutTopPx, mwBot);
+        // Reserve only #map-widgets' own right-hand rectangle (instead of blocking the full top width,
+        // so northern landmarks like Haridwar stay visible on the left/center of overview!)
+        this._mapWidgetExclusionBox = {
+          x1: mwRect.left - 8,
+          y1: mwRect.top - 6,
+          x2: mwRect.right + 8,
+          y2: mwRect.bottom + 8,
+        };
       }
       this._cachedSafeTop = Math.max(56, topLimit);
       const calloutTop = `${calloutTopPx}px`;
@@ -460,6 +469,9 @@ export class LabelSystem {
     });
 
     const occupied = [];
+    if (this._mapWidgetExclusionBox) {
+      occupied.push(this._mapWidgetExclusionBox);
+    }
     this.acceptedBoxes = [];
     const PAD = 7;
     const MAX_VISIBLE = 30;

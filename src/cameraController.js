@@ -520,14 +520,18 @@ export class CameraController {
     this.pauseRiverFlight();
     this.flight.canResumeRiverFlight = false;
     this.flight.pausingAtStop = null;
-    const { x, z } = this.projector.lonLatToXZ(bm.targetLon, bm.targetLat);
+    const isPhone = window.innerWidth <= 720;
+    const tLon = isPhone && bm.phoneTargetLon != null ? bm.phoneTargetLon : bm.targetLon;
+    const tLat = isPhone && bm.phoneTargetLat != null ? bm.phoneTargetLat : bm.targetLat;
+    const offKm = isPhone && bm.phoneCamOffsetKm ? bm.phoneCamOffsetKm : bm.camOffsetKm;
+    const { x, z } = this.projector.lonLatToXZ(tLon, tLat);
     const y = this.terrain.sampleMeshHeight(x, z, true);
 
     const target = new THREE.Vector3(x, y, z);
     const camPos = new THREE.Vector3(
-      x + bm.camOffsetKm[0] * 1000.0,
-      y + bm.camOffsetKm[1] * 1000.0,
-      z + bm.camOffsetKm[2] * 1000.0
+      x + offKm[0] * 1000.0,
+      y + offKm[1] * 1000.0,
+      z + offKm[2] * 1000.0
     );
 
     const groundY = this.terrain.sampleMeshHeight(camPos.x, camPos.z, true) + 260.0;

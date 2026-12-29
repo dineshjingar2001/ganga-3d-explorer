@@ -21,11 +21,11 @@
   },
   "defaultVerticalScale": 8.0,
   "showExaggerationBadge": true,
-  "cameraFarM": 2400000.0,
-  "maxOrbitDistanceM": 1350000.0,
-  "fogNearM": 980000.0,
-  "fogFarM": 2300000.0,
-  "labelDistScale": 3.8,
+  "cameraFarM": 3200000.0,
+  "maxOrbitDistanceM": 1850000.0,
+  "fogNearM": 1550000.0,
+  "fogFarM": 3000000.0,
+  "labelDistScale": 5.6,
   "beaconScaleMax": 6.5,
   "ribbonResampleStepM": 280.0,
   "ribbonMaxClearM": 180.0,
@@ -129,7 +129,7 @@
           0.49577,
           0.432952
         ],
-        "sizeKB": 244.4
+        "sizeKB": 244.3
       },
       {
         "id": "kannauj",
@@ -185,7 +185,7 @@
           0.927264,
           0.098844
         ],
-        "sizeKB": 237.7
+        "sizeKB": 225.9
       }
     ],
     "detailPatchMaxDistM": 95000.0,
@@ -355,7 +355,7 @@
         ],
         "osmId": "relation/6722174",
         "joiningRiver": "Ramganga",
-        "joiningRiverHi": "",
+        "joiningRiverHi": "रामगंगा",
         "joiningColor": "#34d399",
         "primaryRiver": "Ganga",
         "primaryRiverHi": "गंगा",
@@ -480,12 +480,19 @@
     {
       "id": "overview",
       "label": "Overview",
-      "targetLon": 80.02,
-      "targetLat": 27.14,
+      "targetLon": 79.98,
+      "targetLat": 27.08,
       "camOffsetKm": [
         -12.0,
-        780.0,
-        490.0
+        800.0,
+        470.0
+      ],
+      "phoneTargetLon": 79.96,
+      "phoneTargetLat": 27.55,
+      "phoneCamOffsetKm": [
+        -8.0,
+        1260.0,
+        620.0
       ]
     },
     {
