@@ -143,7 +143,7 @@ html, body {
 /* Devprayag Tour 5-second Callout */
 .devprayag-callout {
   position: fixed;
-  top: 112px;
+  top: 124px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 26;
@@ -569,15 +569,43 @@ html, body {
   color: #ffffff;
 }
 
-#reach-select {
-  background: transparent;
+.brand-reach-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.reach-label-display {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   color: var(--accent-ganga);
-  border: none;
   font-size: 11px;
   font-weight: 600;
+  line-height: 1.2;
+  padding-right: 14px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.reach-label-display::after {
+  content: "\25BE";
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 10px;
+  opacity: 0.85;
+}
+
+#reach-select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
   cursor: pointer;
   outline: none;
-  max-width: 240px;
 }
 
 #reach-select option {
@@ -1231,7 +1259,10 @@ html, body {
   right: 14px;
   z-index: 20;
   font-size: 10.5px;
-  color: rgba(190, 212, 235, 0.72);
+  color: rgba(215, 230, 246, 0.88);
+  background: rgba(6, 13, 24, 0.72);
+  padding: 1px 8px;
+  border-radius: 6px;
 }
 
 .link-btn {
@@ -1363,12 +1394,22 @@ html, body {
   .brand-title {
     font-size: 10.5px;
   }
-  #reach-select {
+  .reach-label-display {
     font-size: 10px;
-    max-width: 155px;
+    max-width: 196px;
+    white-space: normal;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+  }
+  .reach-label-display .reach-sep {
+    display: none;
+  }
+  .reach-label-display .reach-line-2 {
+    display: block;
   }
   #landmark-search {
-    width: 132px;
+    width: 112px;
     font-size: 11px;
     padding: 4px 7px;
   }
@@ -1509,7 +1550,7 @@ html, body {
     padding: 3px 9px;
   }
   .devprayag-callout {
-    top: 142px;
+    top: 162px;
     left: 10px;
     right: 10px;
     transform: none;

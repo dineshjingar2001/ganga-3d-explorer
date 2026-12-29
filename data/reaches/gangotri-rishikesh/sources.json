@@ -1,0 +1,54 @@
+{
+  "reachId": "gangotri-rishikesh",
+  "generatedUtc": "2026-12-29",
+  "sources": [
+    {
+      "category": "3D Elevation Model (DEM)",
+      "title": "Copernicus DEM — Global 30m (GLO-30 Public, DGED / COG)",
+      "provider": "European Space Agency (ESA) & Airbus Defence and Space via AWS Open Data",
+      "resolution": "1 arc-second (~30 m native); adaptive 2:1 quadtree (~76 m cells along rivers & Tehri Lake) + 2048×2048 30m normal & topographic AO map. Riverbeds slightly adjusted so rivers flow downhill.",
+      "url": "https://registry.opendata.aws/copernicus-dem/",
+      "attribution": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.",
+      "license": "Copernicus DEM Open / Free Data License"
+    },
+    {
+      "category": "Cloud-Free Satellite Imagery",
+      "title": "Sentinel-2 cloudless (2016 edition, WMS layer s2cloudless)",
+      "provider": "EOX IT Services GmbH (s2maps.eu) from Copernicus Sentinel-2 scenes",
+      "resolution": "4096×4096, 2048×2048 & 7× 1024×1024 (~12 m/px) tour-stop detail patches draped 1:1 in EPSG:4326",
+      "url": "https://s2maps.eu/",
+      "attribution": "Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017).",
+      "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)"
+    },
+    {
+      "category": "Rivers, Tehri Reservoir & Devprayag Confluence",
+      "title": "OpenStreetMap Waterway Relations & Reservoir Polygons (Overpass API)",
+      "provider": "OpenStreetMap Contributors",
+      "resolution": "Real OSM paths for Bhagirathi (rel 1236089), Alaknanda (rel 1243393), Ganga (rel 1236345), Bhilangna, Jadh Ganga, Mandakini & Tehri Reservoir (rel 15790783)",
+      "url": "https://www.openstreetmap.org/copyright",
+      "attribution": "© OpenStreetMap contributors (ODbL 1.0).",
+      "license": "Open Data Commons Open Database License (ODbL 1.0)"
+    },
+    {
+      "category": "Settlements, Peaks, Glaciers, Dams & Temples",
+      "title": "OpenStreetMap Places, Surveyed Peaks (ele) & Sacred Heritage",
+      "provider": "OpenStreetMap Contributors",
+      "resolution": "Real OSM coordinates, surveyed peak heights, and genuine OSM name:hi tags across Uttarkashi, Tehri & Pauri Garhwal",
+      "url": "https://www.openstreetmap.org/copyright",
+      "attribution": "© OpenStreetMap contributors (ODbL 1.0).",
+      "license": "Open Data Commons Open Database License (ODbL 1.0)"
+    },
+    {
+      "category": "3D Rendering Engine",
+      "title": "Three.js WebGL 2 Engine",
+      "provider": "Three.js Authors",
+      "resolution": "Hardware-accelerated WebGL 2 terrain, flat Tehri Reservoir water surface, multi-tributary river glow shader & zero-overlap labels",
+      "url": "https://threejs.org/",
+      "attribution": "MIT License — © 2010–2024 Three.js authors (r170).",
+      "license": "MIT"
+    }
+  ],
+  "terrainAdjustmentNote": "Riverbeds slightly adjusted so rivers flow downhill.",
+  "knownDataNote": "In the narrow gorge near Bhagirathi km 49, the 30 m elevation data contains a false rise of about 55 m, so the river line shows a small bump there.",
+  "disclaimerNote": "Educational project. Heights and river paths are approximate. Not for navigation or safety use."
+}

@@ -1,0 +1,456 @@
+{
+  "id": "gangotri-rishikesh",
+  "name": "Gangotri to Rishikesh",
+  "nameHi": "गंगोत्री से ऋषिकेश",
+  "basin": "Ganga (Ganges) River Basin — Bhagirathi & Upper Ganga",
+  "reachOrder": 2,
+  "bbox": {
+    "lonMin": 78.12,
+    "latMin": 29.96,
+    "lonMax": 79.38,
+    "latMax": 31.18
+  },
+  "projection": {
+    "type": "LocalMetricEquirectangular",
+    "centerLon": 78.75,
+    "centerLat": 30.57,
+    "metersPerDegLon": 95930.186,
+    "metersPerDegLat": 110862.084,
+    "worldWidthM": 120872.0,
+    "worldDepthM": 135251.7
+  },
+  "terrain": {
+    "elevationFile": "elevation_u16.bin",
+    "riverCarveFile": "river_carve_sparse.bin",
+    "cols": 1537,
+    "rows": 1793,
+    "eleMinM": 282.0,
+    "eleMaxM": 7078.0,
+    "sourceResolutionM": 30,
+    "textures": {
+      "satelliteHigh": "sentinel2_2016_4096.jpg",
+      "satelliteBalanced": "sentinel2_2016_2048.jpg",
+      "normalAo": "normal_ao_2048.jpg"
+    },
+    "adaptiveMesh": {
+      "riverDistFile": "river_dist_u8.bin",
+      "distCols": 193,
+      "distRows": 225,
+      "maxCellSize": 8,
+      "fineRadiusKm": 0.9,
+      "midRadiusKm": 2.4,
+      "coarseRadiusKm": 7.0
+    },
+    "detailPatches": [
+      {
+        "id": "gaumukh",
+        "name": "Gaumukh",
+        "centerLon": 79.08182,
+        "centerLat": 30.92574,
+        "file": "detail_tiles/gaumukh_s2_2016.jpg",
+        "uvBounds": [
+          0.711762,
+          0.745689,
+          0.814937,
+          0.837492
+        ],
+        "sizeKB": 300.5
+      },
+      {
+        "id": "gangotri",
+        "name": "Gangotri",
+        "centerLon": 78.93987,
+        "centerLat": 30.99437,
+        "file": "detail_tiles/gangotri_s2_2016.jpg",
+        "uvBounds": [
+          0.599103,
+          0.801943,
+          0.702278,
+          0.893746
+        ],
+        "sizeKB": 278.2
+      },
+      {
+        "id": "harsil",
+        "name": "Harsil",
+        "centerLon": 78.75065,
+        "centerLat": 31.03691,
+        "file": "detail_tiles/harsil_s2_2016.jpg",
+        "uvBounds": [
+          0.448929,
+          0.836811,
+          0.552103,
+          0.928615
+        ],
+        "sizeKB": 215.7
+      },
+      {
+        "id": "uttarkashi",
+        "name": "Uttarkashi",
+        "centerLon": 78.44035,
+        "centerLat": 30.7291,
+        "file": "detail_tiles/uttarkashi_s2_2016.jpg",
+        "uvBounds": [
+          0.202659,
+          0.584508,
+          0.305833,
+          0.676311
+        ],
+        "sizeKB": 173.4
+      },
+      {
+        "id": "tehri",
+        "name": "Tehri Dam",
+        "centerLon": 78.48038,
+        "centerLat": 30.37612,
+        "file": "detail_tiles/tehri_s2_2016.jpg",
+        "uvBounds": [
+          0.218556,
+          0.279607,
+          0.353476,
+          0.402557
+        ],
+        "sizeKB": 173.7
+      },
+      {
+        "id": "devprayag",
+        "name": "Devprayag",
+        "centerLon": 78.5975,
+        "centerLat": 30.1451,
+        "file": "detail_tiles/devprayag_s2_2016.jpg",
+        "uvBounds": [
+          0.327381,
+          0.10582,
+          0.430556,
+          0.197623
+        ],
+        "sizeKB": 151.6
+      },
+      {
+        "id": "rishikesh",
+        "name": "Rishikesh",
+        "centerLon": 78.29162,
+        "centerLat": 30.10865,
+        "file": "detail_tiles/rishikesh_s2_2016.jpg",
+        "uvBounds": [
+          0.084619,
+          0.075943,
+          0.187794,
+          0.167746
+        ],
+        "sizeKB": 153.2
+      }
+    ],
+    "imageryEditions": {
+      "2016": {
+        "label": "Sentinel-2 Cloudless 2016 (EOX, CC BY 4.0)",
+        "satelliteHigh": "sentinel2_2016_4096.jpg",
+        "satelliteBalanced": "sentinel2_2016_2048.jpg",
+        "detailSuffix": "_s2_2016.jpg",
+        "attributionShort": "Sentinel-2 cloudless (s2maps.eu) by EOX — Copernicus 2016–17 (CC BY 4.0)",
+        "attributionFull": "Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017) — Licensed under CC BY 4.0.",
+        "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)"
+      }
+    },
+    "defaultImageryEdition": "2016"
+  },
+  "datasets": {
+    "rivers": "rivers.json",
+    "glaciers": "glaciers.json",
+    "waterBodies": "water_bodies.json",
+    "landmarks": [
+      "places.json",
+      "peaks.json",
+      "glaciers_valleys.json",
+      "dams_ghats_temples.json"
+    ],
+    "sources": "sources.json"
+  },
+  "restartLabel": "Restart at Gaumukh (0 km)",
+  "closingCallout": {
+    "hi": "नक्शा यहाँ समाप्त होता है, गंगा आगे हरिद्वार की ओर बहती है",
+    "en": "The map ends here. The Ganga flows on towards Haridwar."
+  },
+  "tour": {
+    "id": "gangotri-rishikesh-tour",
+    "buttonLabel": "Gangotri Tour",
+    "buttonLabelHi": "गंगोत्री यात्रा",
+    "pauseDurationSec": 3.5,
+    "waitForDevprayagOnScreen": true,
+    "stops": [
+      {
+        "id": "gaumukh",
+        "order": 1,
+        "name": "Gaumukh",
+        "nameHi": "गोमुख",
+        "nameHiSource": "provided by editor",
+        "subtitle": "Source of the Bhagirathi (Gangotri Glacier)",
+        "primaryRiver": "Bhagirathi",
+        "primaryRiverHi": "भागीरथी",
+        "primaryColor": "#34d399",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#34d399",
+        "outRiver": "",
+        "outRiverHi": "",
+        "lon": 79.08182,
+        "lat": 30.92574,
+        "elevationM": 4018.7,
+        "riverKm": 0.0,
+        "camOffsetKm": [
+          -11.5,
+          9.5,
+          11.0
+        ]
+      },
+      {
+        "id": "gangotri",
+        "order": 2,
+        "name": "Gangotri",
+        "nameHi": "गंगोत्री",
+        "nameHiSource": "provided by editor",
+        "subtitle": "Sacred headwater town on the Bhagirathi",
+        "primaryRiver": "Bhagirathi",
+        "primaryRiverHi": "भागीरथी",
+        "primaryColor": "#34d399",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#34d399",
+        "outRiver": "",
+        "outRiverHi": "",
+        "lon": 78.93987,
+        "lat": 30.99437,
+        "elevationM": 3042.8,
+        "riverKm": 17.48,
+        "camOffsetKm": [
+          -9.0,
+          7.2,
+          8.5
+        ]
+      },
+      {
+        "id": "harsil",
+        "order": 3,
+        "name": "Harsil",
+        "nameHi": "हर्षिल",
+        "nameHiSource": "provided by editor",
+        "subtitle": "High Himalayan valley along the Bhagirathi",
+        "primaryRiver": "Bhagirathi",
+        "primaryRiverHi": "भागीरथी",
+        "primaryColor": "#34d399",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#34d399",
+        "outRiver": "",
+        "outRiverHi": "",
+        "lon": 78.75065,
+        "lat": 31.03691,
+        "elevationM": 2495.1,
+        "riverKm": 38.7,
+        "camOffsetKm": [
+          -7.5,
+          6.2,
+          8.0
+        ]
+      },
+      {
+        "id": "uttarkashi",
+        "order": 4,
+        "name": "Uttarkashi",
+        "nameHi": "उत्तरकाशी",
+        "nameHiSource": "provided by editor",
+        "subtitle": "Major valley town on the Bhagirathi",
+        "primaryRiver": "Bhagirathi",
+        "primaryRiverHi": "भागीरथी",
+        "primaryColor": "#34d399",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#34d399",
+        "outRiver": "",
+        "outRiverHi": "",
+        "lon": 78.44035,
+        "lat": 30.7291,
+        "elevationM": 1124.3,
+        "riverKm": 98.43,
+        "camOffsetKm": [
+          -8.5,
+          6.8,
+          9.5
+        ]
+      },
+      {
+        "id": "tehri",
+        "order": 5,
+        "name": "Tehri Dam",
+        "nameHi": "टिहरी बाँध",
+        "nameHiSource": "provided by editor",
+        "subtitle": "Tehri Reservoir — Bhagirathi & Bhilangna",
+        "primaryRiver": "Bhagirathi",
+        "primaryRiverHi": "भागीरथी",
+        "primaryColor": "#34d399",
+        "joiningRiver": "Bhilangna",
+        "joiningRiverHi": "",
+        "joiningColor": "#0ea5c6",
+        "outRiver": "",
+        "outRiverHi": "",
+        "lon": 78.48038,
+        "lat": 30.37612,
+        "elevationM": 763.8,
+        "riverKm": 166.73,
+        "camOffsetKm": [
+          -8.5,
+          8.0,
+          11.0
+        ]
+      },
+      {
+        "id": "devprayag",
+        "order": 6,
+        "name": "Devprayag",
+        "nameHi": "देवप्रयाग",
+        "nameHiSource": "provided by editor",
+        "subtitle": "Bhagirathi + Alaknanda → Ganga",
+        "primaryRiver": "Bhagirathi",
+        "primaryRiverHi": "भागीरथी",
+        "primaryColor": "#34d399",
+        "joiningRiver": "Alaknanda",
+        "joiningRiverHi": "अलकनंदा",
+        "joiningColor": "#38e8ff",
+        "outRiver": "Ganga",
+        "outRiverHi": "गंगा",
+        "lon": 78.5975,
+        "lat": 30.1451,
+        "elevationM": 446.1,
+        "riverKm": 205.71,
+        "camOffsetKm": [
+          -6.4,
+          5.8,
+          7.8
+        ]
+      },
+      {
+        "id": "rishikesh",
+        "order": 7,
+        "name": "Rishikesh",
+        "nameHi": "ऋषिकेश",
+        "nameHiSource": "provided by editor",
+        "subtitle": "Ganga enters the Himalayan foothills",
+        "primaryRiver": "Ganga",
+        "primaryRiverHi": "गंगा",
+        "primaryColor": "#34d399",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#34d399",
+        "outRiver": "",
+        "outRiverHi": "",
+        "lon": 78.29162,
+        "lat": 30.10865,
+        "elevationM": 368.1,
+        "riverKm": 269.25,
+        "camOffsetKm": [
+          -7.5,
+          6.2,
+          9.5
+        ]
+      }
+    ]
+  },
+  "cameraBookmarks": [
+    {
+      "id": "overview",
+      "label": "Overview",
+      "targetLon": 78.72,
+      "targetLat": 30.48,
+      "targetEle": 1500,
+      "camOffsetKm": [
+        0,
+        108,
+        126
+      ]
+    },
+    {
+      "id": "gaumukh",
+      "label": "Gaumukh",
+      "targetLon": 79.08182,
+      "targetLat": 30.92574,
+      "targetEle": 4018.7,
+      "camOffsetKm": [
+        -11.5,
+        9.5,
+        11.0
+      ]
+    },
+    {
+      "id": "gangotri",
+      "label": "Gangotri",
+      "targetLon": 78.93987,
+      "targetLat": 30.99437,
+      "targetEle": 3042.8,
+      "camOffsetKm": [
+        -9.0,
+        7.2,
+        8.5
+      ]
+    },
+    {
+      "id": "harsil",
+      "label": "Harsil",
+      "targetLon": 78.75065,
+      "targetLat": 31.03691,
+      "targetEle": 2495.1,
+      "camOffsetKm": [
+        -7.5,
+        6.2,
+        8.0
+      ]
+    },
+    {
+      "id": "uttarkashi",
+      "label": "Uttarkashi",
+      "targetLon": 78.44035,
+      "targetLat": 30.7291,
+      "targetEle": 1124.3,
+      "camOffsetKm": [
+        -8.5,
+        6.8,
+        9.5
+      ]
+    },
+    {
+      "id": "tehri",
+      "label": "Tehri Dam",
+      "targetLon": 78.48038,
+      "targetLat": 30.37612,
+      "targetEle": 763.8,
+      "camOffsetKm": [
+        -8.5,
+        8.0,
+        11.0
+      ]
+    },
+    {
+      "id": "devprayag",
+      "label": "Devprayag",
+      "targetLon": 78.5975,
+      "targetLat": 30.1451,
+      "targetEle": 446.1,
+      "camOffsetKm": [
+        -6.4,
+        5.8,
+        7.8
+      ]
+    },
+    {
+      "id": "rishikesh",
+      "label": "Rishikesh",
+      "targetLon": 78.29162,
+      "targetLat": 30.10865,
+      "targetEle": 368.1,
+      "camOffsetKm": [
+        -7.5,
+        6.2,
+        9.5
+      ]
+    }
+  ]
+}

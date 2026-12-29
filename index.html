@@ -67,7 +67,8 @@
         <div>
           <div class="brand-title">GANGA 3D EXPLORER</div>
           <div class="brand-reach-wrap">
-            <select id="reach-select" title="Select Ganga Basin Reach"></select>
+            <div id="reach-label-display" class="reach-label-display" aria-hidden="true">Alaknanda &amp; Panch Prayag</div>
+            <select id="reach-select" title="Select Ganga Basin Reach" aria-label="Select Ganga Basin Reach"></select>
           </div>
         </div>
       </div>
@@ -75,7 +76,7 @@
         <input
           id="landmark-search"
           type="search"
-          placeholder="Search 620+ peaks, towns, ghats, dams..."
+          placeholder="Search places..."
           autocomplete="off"
         />
         <div id="search-results" class="search-dropdown hidden"></div>

@@ -59,12 +59,25 @@ export class LabelSystem {
   }
 
   updateSafeZones() {
-    if (this.topHudEl) {
-      this._cachedSafeTop = Math.max(56, this.topHudEl.offsetHeight + 16);
+    const hudRect = this.topHudEl ? this.topHudEl.getBoundingClientRect() : null;
+    if (hudRect) {
+      this._cachedSafeTop = Math.max(56, Math.ceil(hudRect.bottom) + 10);
+      const calloutTop = `${Math.ceil(hudRect.bottom) + 10}px`;
+      const devEl = document.getElementById("devprayag-callout");
+      const endEl = document.getElementById("river-end-callout");
+      if (devEl) devEl.style.top = calloutTop;
+      if (endEl) endEl.style.top = calloutTop;
     }
     const dockH = this.flightDockEl && !this.flightDockEl.classList.contains("hidden") ? this.flightDockEl.offsetHeight : 0;
     const filterH = this.filterBarEl ? this.filterBarEl.offsetHeight : 0;
-    const bottomReserve = dockH > 0 ? dockH + filterH + 38 : filterH + 38;
+    let bottomReserve = dockH > 0 ? dockH + filterH + 38 : filterH + 38;
+    const mapWidgetsEl = document.getElementById("map-widgets");
+    if (window.innerWidth <= 720 && mapWidgetsEl) {
+      const mwRect = mapWidgetsEl.getBoundingClientRect();
+      if (mwRect.height > 0) {
+        bottomReserve = Math.max(bottomReserve, Math.ceil(window.innerHeight - mwRect.top) + 16);
+      }
+    }
     this._cachedSafeBottomPad = Math.max(58, bottomReserve);
   }
 
@@ -425,6 +438,7 @@ export class LabelSystem {
       const isNarrow = viewportW < 640;
       const dxOff = isNarrow ? (orbitDistM < 30000 ? 22 : 14) : (orbitDistM < 30000 ? 56 : 26);
       const dyOff = isNarrow ? (orbitDistM < 30000 ? 26 : 16) : (orbitDistM < 30000 ? 42 : 20);
+      const clampX = (x) => Math.max(safeLeft, Math.min(x, safeRight - w));
       const placements = item.isCard
         ? [
             { lx: sx + dxOff, ly: sy - h - dyOff },
@@ -433,13 +447,16 @@ export class LabelSystem {
             { lx: sx - w - dxOff, ly: sy + dyOff },
             { lx: sx + dxOff + 14, ly: sy - h * 0.5 },
             { lx: sx - w - dxOff - 14, ly: sy - h * 0.5 },
-            { lx: sx - w * 0.5, ly: sy - h - dyOff - 14 },
-            { lx: sx - w * 0.5, ly: sy + dyOff + 14 },
+            { lx: clampX(sx - w * 0.5), ly: sy - h - dyOff - 12 },
+            { lx: clampX(sx - w * 0.5), ly: sy + dyOff + 12 },
+            { lx: clampX(sx - w * 0.5), ly: sy - h - 10 },
           ]
         : [
             { lx: sx - w * 0.5, ly: sy - h - 8 },
             { lx: sx + 9, ly: sy - h * 0.5 },
             { lx: sx - w - 9, ly: sy - h * 0.5 },
+            { lx: sx + 9, ly: sy + 6 },
+            { lx: sx - w * 0.5, ly: sy + 10 },
           ];
 
       let chosen = null;

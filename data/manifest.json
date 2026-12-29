@@ -5,6 +5,8 @@
     {
       "id": "panch-prayag",
       "name": "Alaknanda & Panch Prayag",
+      "nameEn": "Alaknanda & Panch Prayag",
+      "nameHi": "अलकनंदा व पंच प्रयाग",
       "status": "active",
       "path": "data/reaches/panch-prayag/region.json",
       "riverKmSpan": [
@@ -14,6 +16,22 @@
       "elevationSpanM": [
         386,
         7116
+      ]
+    },
+    {
+      "id": "gangotri-rishikesh",
+      "name": "Gangotri to Rishikesh",
+      "nameEn": "Gangotri to Rishikesh",
+      "nameHi": "गंगोत्री से ऋषिकेश",
+      "status": "active",
+      "path": "data/reaches/gangotri-rishikesh/region.json",
+      "riverKmSpan": [
+        0,
+        291.8
+      ],
+      "elevationSpanM": [
+        282,
+        7078
       ]
     },
     {

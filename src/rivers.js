@@ -66,6 +66,7 @@ export class RiverSystem {
       this.group.add(this.tributariesMesh);
     }
 
+    this._buildWaterBodies();
     this._buildGlacierOutline();
     this._buildConfluenceBeacons();
   }
@@ -130,12 +131,14 @@ export class RiverSystem {
           z: a.z * 0.75 + b.z * 0.25,
           ele: a.ele * 0.75 + b.ele * 0.25,
           km: a.km * 0.75 + b.km * 0.25,
+          inLake: (a.inLake || 0) * 0.75 + (b.inLake || 0) * 0.25,
         });
         next.push({
           x: a.x * 0.25 + b.x * 0.75,
           z: a.z * 0.25 + b.z * 0.75,
           ele: a.ele * 0.25 + b.ele * 0.75,
           km: a.km * 0.25 + b.km * 0.75,
+          inLake: (a.inLake || 0) * 0.25 + (b.inLake || 0) * 0.75,
         });
       }
       next.push(pts[pts.length - 1]);
@@ -159,6 +162,7 @@ export class RiverSystem {
           z: a.z + (b.z - a.z) * t,
           ele: a.ele + (b.ele - a.ele) * t,
           km: a.km + (b.km - a.km) * t,
+          inLake: (a.inLake || 0) + ((b.inLake || 0) - (a.inLake || 0)) * t,
         });
         d += step;
       }
@@ -194,7 +198,7 @@ export class RiverSystem {
 
       const rawWorld = pts.map((p) => {
         const { x, z } = this.projector.lonLatToXZ(p[0], p[1]);
-        return { x, z, ele: p[2], km: p[3] };
+        return { x, z, ele: p[2], km: p[3], inLake: p[5] || 0 };
       });
       const smoothPts = this._smoothCenterline(rawWorld);
       const n = smoothPts.length;
@@ -220,8 +224,10 @@ export class RiverSystem {
         }
       }
 
-      // Bounded backward relaxation: remove small uphill bumps while NEVER exceeding maxClear (24m)
-      for (let pass = 0; pass < 4; pass++) {
+      // Bounded backward relaxation + multi-pass smoothing:
+      // Smooths abrupt vertical kinks/humps across ~500m while strictly staying within [minClear, maxClear]
+      // (zero underground gaps, zero >30m floating, 25m terrain carve cap untouched).
+      for (let pass = 0; pass < 14; pass++) {
         for (let i = n - 2; i >= 0; i--) {
           if (smoothCenterY[i] < smoothCenterY[i + 1]) {
             smoothCenterY[i] = Math.min(smoothCenterY[i + 1], terrYArr[i] + maxClear);
@@ -229,7 +235,7 @@ export class RiverSystem {
         }
         // Gentle smoothing inside [minClear, maxClear] to eliminate abrupt vertical kinks
         for (let i = 1; i < n - 1; i++) {
-          const avg = 0.2 * smoothCenterY[i - 1] + 0.6 * smoothCenterY[i] + 0.2 * smoothCenterY[i + 1];
+          const avg = 0.25 * smoothCenterY[i - 1] + 0.5 * smoothCenterY[i] + 0.25 * smoothCenterY[i + 1];
           smoothCenterY[i] = THREE.MathUtils.clamp(avg, terrYArr[i] + minClear, terrYArr[i] + maxClear);
         }
       }
@@ -300,6 +306,7 @@ export class RiverSystem {
               y: smoothCenterY[i],
               z: curr.z,
               km: curr.km,
+              inLake: curr.inLake || 0,
               px: -tz,
               pz: tx,
               leftW,
@@ -317,6 +324,7 @@ export class RiverSystem {
             y: smoothCenterY[i],
             z: curr.z,
             km: curr.km,
+            inLake: curr.inLake || 0,
             px: -tz,
             pz: tx,
             leftW,
@@ -362,13 +370,17 @@ export class RiverSystem {
           minClearance: Math.min(f.y - terrC, ribAtCoreL - ylCore + 4.0, ribAtCoreR - yrCore + 4.0),
         });
 
+        // Smoothly dissolve thin river line inside flat reservoirs (e.g. Tehri Lake) so the lake reads as flat water
+        const lakeFade = 1.0 - THREE.MathUtils.smoothstep(f.inLake || 0, 0.08, 0.72);
+        const frameAlpha = opacityScale * lakeFade;
+
         // Push 3 vertices per frame: left (u=0), center (u=0.5), right (u=1)
         allPositions.push(lx, leftY, lz, f.x, f.y, f.z, rx, rightY, rz);
         allUvs.push(0.0, f.km, 0.5, f.km, 1.0, f.km);
         allColors.push(
-          col.r, col.g, col.b, opacityScale,
-          col.r, col.g, col.b, opacityScale,
-          col.r, col.g, col.b, opacityScale
+          col.r, col.g, col.b, frameAlpha,
+          col.r, col.g, col.b, frameAlpha,
+          col.r, col.g, col.b, frameAlpha
         );
       }
       this.ribbonAuditCenters[river.id] = auditFrames;
@@ -394,6 +406,108 @@ export class RiverSystem {
     geom.computeBoundingSphere();
 
     return new THREE.Mesh(geom, this.riverMaterial);
+  }
+
+  _buildWaterBodies() {
+    const list = this.reachData.waterBodies?.waterBodies || [];
+    if (!list.length) return;
+
+    const vScale = this.terrain.verticalScale || 1.0;
+    const waterMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: this.uniforms.uTime,
+        uCamPos: this.uniforms.uCamPos,
+      },
+      transparent: true,
+      depthWrite: true,
+      depthTest: true,
+      polygonOffset: true,
+      polygonOffsetFactor: -3,
+      polygonOffsetUnits: -3,
+      side: THREE.DoubleSide,
+      vertexShader: /* glsl */ `
+        varying vec3 vWorldPos;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform float uTime;
+        uniform vec3 uCamPos;
+        varying vec3 vWorldPos;
+
+        float hash21(vec2 p) {
+          p = fract(p * vec2(123.34, 456.21));
+          p += dot(p, p + 45.32);
+          return fract(p.x * p.y);
+        }
+
+        float vnoise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          float a = hash21(i);
+          float b = hash21(i + vec2(1.0, 0.0));
+          float c = hash21(i + vec2(0.0, 1.0));
+          float d = hash21(i + vec2(1.0, 1.0));
+          return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+        }
+
+        void main() {
+          vec3 V = normalize(uCamPos - vWorldPos);
+          vec2 p = vWorldPos.xz * 0.0042;
+          // Organic multi-octave alpine-lake water variation (no grid-like sine stripes)
+          float n1 = vnoise(p + vec2(uTime * 0.045, -uTime * 0.032));
+          float n2 = vnoise(p * 2.4 + vec2(-uTime * 0.07, uTime * 0.055));
+          float n3 = vnoise(p * 5.8 + vec2(uTime * 0.11, uTime * 0.08));
+          float ripple = n1 * 0.50 + n2 * 0.32 + n3 * 0.18;
+
+          // Gentle surface normal perturbation for subtle sunlight sheen
+          vec3 N = normalize(vec3((n2 - 0.5) * 0.075, 1.0, (n3 - 0.5) * 0.075));
+          float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.4);
+
+          // Natural Himalayan glacial reservoir palette (deep emerald-teal to sunlit jade-blue)
+          vec3 deepEmerald = vec3(0.035, 0.25, 0.33);
+          vec3 glacialTeal = vec3(0.065, 0.44, 0.53);
+          vec3 skySheen = vec3(0.56, 0.81, 0.90);
+
+          vec3 col = mix(deepEmerald, glacialTeal, 0.35 + 0.50 * ripple);
+          col = mix(col, skySheen, fresnel * 0.44);
+
+          vec3 L = normalize(vec3(-0.08, 0.94, 0.33));
+          vec3 H = normalize(L + V);
+          float spec = pow(max(dot(N, H), 0.0), 72.0) * (0.24 + 0.25 * ripple);
+          col += vec3(0.90, 0.97, 1.0) * spec;
+
+          gl_FragColor = vec4(col, 0.95);
+        }
+      `,
+    });
+
+    for (const wb of list) {
+      const pts = wb.points;
+      if (!pts || pts.length < 4) continue;
+      const shape = new THREE.Shape();
+      for (let i = 0; i < pts.length; i++) {
+        const { x, z } = this.projector.lonLatToXZ(pts[i][0], pts[i][1]);
+        // Shape lives in XY; rotating -PI/2 around X maps (x, y, 0) -> (x, 0, -y), so pass y = -z!
+        if (i === 0) shape.moveTo(x, -z);
+        else shape.lineTo(x, -z);
+      }
+      shape.closePath();
+
+      const geom = new THREE.ShapeGeometry(shape, 1);
+      geom.rotateX(-Math.PI / 2);
+      const ySurf = wb.elevationM * vScale + 5.5;
+      geom.translate(0, ySurf, 0);
+      geom.computeBoundingSphere();
+
+      const mesh = new THREE.Mesh(geom, waterMat);
+      mesh.renderOrder = 2;
+      this.group.add(mesh);
+    }
   }
 
   _buildGlacierOutline() {

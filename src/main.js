@@ -145,6 +145,45 @@ class GangaExplorerApp {
     if (this.loadingStatus && msg) this.loadingStatus.textContent = msg;
   }
 
+  _formatReachOptionText(r) {
+    const en = r.nameEn || r.name;
+    const hi = r.nameHi || "";
+    // Keep Panch Prayag untouched unless multilingual reach has explicit language switching
+    if (r.id === "panch-prayag") return en;
+    if (this.langMode === "hi" && hi) return hi;
+    if (this.langMode === "both" && hi) return `${en} / ${hi}`;
+    return en;
+  }
+
+  _updateReachMenuLabels() {
+    const sel = document.getElementById("reach-select");
+    const disp = document.getElementById("reach-label-display");
+    if (!sel || !this.manifest) return;
+    for (const opt of sel.options) {
+      const r = this.manifest.reaches.find((x) => x.id === opt.value);
+      if (!r) continue;
+      if (r.status !== "active") {
+        opt.textContent = `${r.name} [Modular Slot]`;
+      } else {
+        opt.textContent = this._formatReachOptionText(r);
+      }
+    }
+    const active = this.manifest.reaches.find((x) => x.id === (this.activeReachId || sel.value));
+    if (disp && active) {
+      const en = active.nameEn || active.name;
+      const hi = active.nameHi || "";
+      if (active.id === "panch-prayag") {
+        disp.textContent = en;
+      } else if (this.langMode === "hi" && hi) {
+        disp.textContent = hi;
+      } else if (this.langMode === "both" && hi) {
+        disp.innerHTML = `<span>${en}</span><span class="reach-sep"> / </span><span class="reach-line-2">${hi}</span>`;
+      } else {
+        disp.textContent = en;
+      }
+    }
+  }
+
   _populateReachSelect(selectedId) {
     const sel = document.getElementById("reach-select");
     sel.innerHTML = "";
@@ -156,11 +195,12 @@ class GangaExplorerApp {
         opt.disabled = true;
         opt.textContent = `${r.name} [Modular Slot]`;
       } else {
-        opt.textContent = r.name;
+        opt.textContent = this._formatReachOptionText(r);
       }
       if (r.id === selectedId) opt.selected = true;
       sel.appendChild(opt);
     }
+    this._updateReachMenuLabels();
   }
 
   _teardownCurrentReach() {
@@ -229,7 +269,7 @@ class GangaExplorerApp {
       this.camCtrl.flyToBookmark(overviewBm, true);
     }
 
-    // Show or hide "Panch Prayag Tour" button and tributary color legend
+    // Show or hide Tour button and update restart tooltip for active reach
     const btnTour = document.getElementById("btn-prayag-tour");
     if (this.reachData.region.tour) {
       btnTour.classList.remove("hidden");
@@ -237,10 +277,18 @@ class GangaExplorerApp {
     } else {
       btnTour.classList.add("hidden");
     }
+    const restartBtn = document.getElementById("btn-flight-restart");
+    if (restartBtn) {
+      restartBtn.title = this.reachData.region.restartLabel || "Restart at Satopanth (0 km)";
+    }
+    this._devprayagCalloutShownForStop = false;
+    this._hideDevprayagCallout();
+    this._hideRiverEndCallout();
 
     this._populateRiverLegend();
     this._populateBookmarks();
     this._populateCredits();
+    this._updateReachMenuLabels();
     this._updateImageryEditionUI();
     this._syncFlightButtons(this.camCtrl.flight);
     this.labels.updateSafeZones();
@@ -343,12 +391,14 @@ class GangaExplorerApp {
 
     // Terrain elevation adjustment disclosure
     const adjNote = this.reachData.sources.terrainAdjustmentNote || "Riverbeds slightly adjusted so rivers flow downhill.";
+    const knownNote = this.reachData.sources.knownDataNote || "";
     const noteCard = document.createElement("div");
     noteCard.className = "credit-item";
     noteCard.innerHTML = `
       <div class="credit-cat">Elevation &amp; Hydrological Note</div>
       <div class="credit-title">${adjNote}</div>
       <div class="credit-meta">All displayed spot elevations, Prayag heights, and elevation profiles are read from the original uncarved Copernicus DEM GLO-30 (30 m) dataset.</div>
+      ${knownNote ? `<div class="credit-meta" style="margin-top:6px;">${knownNote}</div>` : ""}
     `;
     list.appendChild(noteCard);
 
@@ -399,6 +449,8 @@ class GangaExplorerApp {
         this.langMode = lbtn.dataset.lang;
         if (this.labels) this.labels.setLanguage(this.langMode);
         this._populateRiverLegend();
+        this._updateReachMenuLabels();
+        if (this.labels) this.labels.updateSafeZones();
       });
     }
 
@@ -770,17 +822,26 @@ class GangaExplorerApp {
     heroIcon.textContent = isRiverPlaying ? "\u23F8" : "\u25B6";
     heroLabel.textContent = isRiverPlaying ? "Pause Flight" : "Fly the River";
 
+    const idleTourLabel = this.reachData?.region?.tour?.buttonLabel || "Panch Prayag Tour";
     tourBtn.classList.toggle("active", isTourPlaying);
     tourIcon.textContent = isTourPlaying ? "\u23F8" : "\u2726";
-    tourLabel.textContent = isTourPlaying ? "Pause Tour" : "Panch Prayag Tour";
+    tourLabel.textContent = isTourPlaying ? "Pause Tour" : idleTourLabel;
 
     dockToggle.textContent = flight.playing ? "\u23F8" : "\u25B6";
 
-    // Show 5-second Devprayag Ganga announcement when the Panch Prayag Tour arrives at Devprayag
+    // Devprayag Ganga announcement:
+    //  - Panch Prayag keeps its exact existing immediate 5s behavior
+    //  - Gangotri-Rishikesh waits until camera has settled AND Devprayag is projected on screen
+    const waitOnScreen = Boolean(this.reachData?.region?.tour?.waitForDevprayagOnScreen);
     if (flight.mode === "tour" && flight.pausingAtStop?.id === "devprayag") {
-      this._showDevprayagCallout(5000);
-    } else if (!flight.pausingAtStop && flight.progress < 0.05) {
-      this._hideDevprayagCallout();
+      if (!waitOnScreen) {
+        this._showDevprayagCallout(5000);
+      }
+    } else {
+      this._devprayagCalloutShownForStop = false;
+      if (!flight.pausingAtStop && flight.progress < 0.05) {
+        this._hideDevprayagCallout();
+      }
     }
 
     // Show closing callout ONLY when "Fly the River" (mode === "river") reaches the end (not at end of Tour)
@@ -802,8 +863,9 @@ class GangaExplorerApp {
     const btnOv = document.getElementById("btn-river-end-overview");
     if (!el || !txt || !btnAgain || !btnOv) return;
 
-    const hiMsg = "नक्शा यहाँ समाप्त होता है, गंगा आगे ऋषिकेश की ओर बहती है";
-    const enMsg = "The map ends here. The Ganga flows on towards Rishikesh.";
+    const custom = this.reachData?.region?.closingCallout;
+    const hiMsg = custom?.hi || "नक्शा यहाँ समाप्त होता है, गंगा आगे ऋषिकेश की ओर बहती है";
+    const enMsg = custom?.en || "The map ends here. The Ganga flows on towards Rishikesh.";
     if (this.langMode === "hi") {
       txt.textContent = hiMsg;
       btnAgain.textContent = "फिर से देखें";
@@ -884,6 +946,25 @@ class GangaExplorerApp {
 
     this.camCtrl.update(dt);
     this.rivers.update(elapsed, this.camera);
+
+    // For Gangotri-Rishikesh tour: trigger Devprayag callout ONLY after camera settles AND Devprayag is on screen
+    const fl = this.camCtrl.flight;
+    if (
+      this.reachData?.region?.tour?.waitForDevprayagOnScreen &&
+      fl.mode === "tour" &&
+      fl.playing &&
+      fl.pausingAtStop?.id === "devprayag" &&
+      !this._devprayagCalloutShownForStop
+    ) {
+      const pauseElapsed = (fl.currentPauseTotalSec || fl.pauseTotalSec) - fl.pauseRemainingSec;
+      if (pauseElapsed >= 1.05 && fl.pausingAtStop.worldTarget) {
+        const ndc = fl.pausingAtStop.worldTarget.clone().project(this.camera);
+        if (Math.abs(ndc.x) < 0.85 && Math.abs(ndc.y) < 0.85 && ndc.z > -1.0 && ndc.z < 1.0) {
+          this._devprayagCalloutShownForStop = true;
+          this._showDevprayagCallout(5000);
+        }
+      }
+    }
 
     const orbitDistM = this.camera.position.distanceTo(this.camCtrl.controls.target);
     this.terrain.updateZoomImagery(this.camCtrl.controls.target, orbitDistM);

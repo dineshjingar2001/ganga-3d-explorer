@@ -76,6 +76,7 @@ export class CameraController {
       pausingAtStop: null,
       pauseRemainingSec: 0.0,
       pauseTotalSec: 4.2,
+      currentPauseTotalSec: 4.2,
       pauseEntryCamPos: null,
       pauseEntryLookPos: null,
       orbitDriftRad: 0.0,
@@ -365,13 +366,14 @@ export class CameraController {
 
     if (pausedStop && pausedStop.vantagePos) {
       // Smoothly glide from river-spline entry pose to the unobstructed confluence vantage,
-      // hold cleanly on both meeting rivers with subtle orbit drift, then ease back to the spline
-      const elapsed = this.flight.pauseTotalSec - this.flight.pauseRemainingSec;
+      // hold cleanly on the landmark with subtle orbit drift, then ease back to the spline
+      const dur = this.flight.currentPauseTotalSec || this.flight.pauseTotalSec;
+      const elapsed = dur - this.flight.pauseRemainingSec;
       const inT = THREE.MathUtils.smoothstep(elapsed, 0.0, 0.95);
       const outT =
         this.flight.nextStopIdx >= this.flight.tourStops.length
           ? 1.0
-          : 1.0 - THREE.MathUtils.smoothstep(elapsed, this.flight.pauseTotalSec - 0.65, this.flight.pauseTotalSec);
+          : 1.0 - THREE.MathUtils.smoothstep(elapsed, dur - 0.65, dur);
       const blend = inT * outT;
 
       const vPos = pausedStop.vantagePos.clone();
@@ -387,6 +389,14 @@ export class CameraController {
       const baseLook = this.flight.pauseEntryLookPos || lookPos;
       camPos.lerpVectors(baseCam, vPos, blend);
       lookPos.lerpVectors(baseLook, pausedStop.worldTarget, blend);
+    }
+
+    if (clamped > 0.92 && !pausedStop && this.reachData.region.id === "gangotri-rishikesh") {
+      // Gently keep the ending camera framed over the Ganga valley instead of looking off the southern map edge
+      const endBlend = THREE.MathUtils.smoothstep(clamped, 0.92, 1.0);
+      const lookBack = this.flight.lookCurve.getPoint(Math.max(0.0, clamped - 0.035));
+      lookPos.lerp(lookBack, endBlend * 0.75);
+      camPos.y += endBlend * 1150.0;
     }
 
     const minGround = this.terrain.sampleMeshHeight(camPos.x, camPos.z, true) + 270.0;
@@ -416,12 +426,14 @@ export class CameraController {
 
     if (this.flight.pausingAtStop) {
       const ps = this.flight.pausingAtStop;
+      const totalStops = this.flight.tourStops.length || 5;
+      const rName = ps.joiningRiver ? `${ps.primaryRiver} + ${ps.joiningRiver}` : ps.primaryRiver;
       return {
         km: ps.riverKm,
         totalKm: samples[samples.length - 1].km,
         eleM: ps.elevationM,
-        riverName: `${ps.primaryRiver} + ${ps.joiningRiver}`,
-        stage: `Stop ${ps.order}/5: ${ps.name} (${Math.round(ps.elevationM)} m) \u2014 Pausing ${Math.ceil(
+        riverName: rName,
+        stage: `Stop ${ps.order}/${totalStops}: ${ps.name} (${Math.round(ps.elevationM)} m) \u2014 Pausing ${Math.ceil(
           this.flight.pauseRemainingSec
         )}s`,
         activePrayagId: ps.id,
@@ -458,7 +470,9 @@ export class CameraController {
     let stage = bestD < 8.5 ? `Near ${nearest.label}` : `${riverName} Valley`;
     if (this.flight.mode === "tour" && this.flight.playing && this.flight.nextStopIdx < this.flight.tourStops.length) {
       const upcoming = this.flight.tourStops[this.flight.nextStopIdx];
-      stage = `Flying to Prayag ${upcoming.order}/5: ${upcoming.name}`;
+      const totalStops = this.flight.tourStops.length || 5;
+      const noun = this.reachData.region.id === "panch-prayag" ? "Prayag" : "Stop";
+      stage = `Flying to ${noun} ${upcoming.order}/${totalStops}: ${upcoming.name}`;
     }
 
     return {
@@ -569,7 +583,10 @@ export class CameraController {
           const stop = this.flight.tourStops[this.flight.nextStopIdx];
           this.flight.progress = stop.t;
           this.flight.pausingAtStop = stop;
-          this.flight.pauseRemainingSec = stop.id === "devprayag" ? 5.0 : this.flight.pauseTotalSec;
+          const devDur = this.reachData.region.tour?.waitForDevprayagOnScreen ? 6.2 : 5.0;
+          const stopDur = stop.id === "devprayag" ? devDur : this.flight.pauseTotalSec;
+          this.flight.currentPauseTotalSec = stopDur;
+          this.flight.pauseRemainingSec = stopDur;
           this.flight.pauseEntryCamPos = this.camera.position.clone();
           this.flight.pauseEntryLookPos = this.controls.target.clone();
           this.flight.orbitDriftRad = 0;
@@ -712,7 +729,8 @@ export class CameraController {
       ctx.lineTo(mx, padT + plotH);
       ctx.stroke();
 
-      const textW = ctx.measureText(m.label).width;
+      const displayLabel = isNarrow && m.label === "Tehri Dam" ? "Tehri" : m.label;
+      const textW = ctx.measureText(displayLabel).width;
       let align = "center";
       let leftX = mx - textW / 2;
       let rightX = mx + textW / 2;
@@ -733,7 +751,7 @@ export class CameraController {
       if (leftX >= lastLabelRight + labelGap && rightX <= w - padR + 2 * dpr) {
         ctx.fillStyle = m.isPrayag ? col : "rgba(205, 224, 244, 0.78)";
         ctx.textAlign = align;
-        ctx.fillText(m.label, align === "right" && rightX === w - padR ? w - padR : mx, h - 1 * dpr);
+        ctx.fillText(displayLabel, align === "right" && rightX === w - padR ? w - padR : mx, h - 1 * dpr);
         lastLabelRight = rightX;
       }
     }

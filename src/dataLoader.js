@@ -37,18 +37,22 @@ export async function loadReachData(reachPath, onProgress = () => {}) {
   onProgress(40, "Loading OpenStreetMap hydrography & confluence...");
   const riversPromise = fetch(`${baseDir}/${region.datasets.rivers}`).then((r) => r.json());
   const glaciersPromise = fetch(`${baseDir}/${region.datasets.glaciers}`).then((r) => r.json());
+  const waterBodiesPromise = region.datasets.waterBodies
+    ? fetch(`${baseDir}/${region.datasets.waterBodies}`).then((r) => (r.ok ? r.json() : null))
+    : Promise.resolve(null);
   const sourcesPromise = fetch(`${baseDir}/${region.datasets.sources}`).then((r) => r.json());
 
   const landmarkPromises = region.datasets.landmarks.map((file) =>
     fetch(`${baseDir}/${file}`).then((r) => r.json())
   );
 
-  const [eleBuffer, distBuffer, carveBuffer, rivers, glaciers, sources, ...landmarkGroups] = await Promise.all([
+  const [eleBuffer, distBuffer, carveBuffer, rivers, glaciers, waterBodies, sources, ...landmarkGroups] = await Promise.all([
     eleBufferPromiseWrap(elePromise, onProgress),
     distPromise,
     carvePromise,
     riversPromise,
     glaciersPromise,
+    waterBodiesPromise,
     sourcesPromise,
     ...landmarkPromises,
   ]);
@@ -97,6 +101,7 @@ export async function loadReachData(reachPath, onProgress = () => {}) {
     riverDistU8,
     rivers,
     glaciers,
+    waterBodies,
     landmarks,
     sources,
     projector,
