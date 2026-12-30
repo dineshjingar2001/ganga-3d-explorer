@@ -482,8 +482,14 @@ export class LabelSystem {
 
     // Pre-reserve a clear visual window around each visible Prayag confluence pin
     // so neither Prayag cards nor nearby village/temple labels ever cover the river junction!
+    // (Skip pre-reserving over a higher-priority pinFirst landmark, e.g. Farakka Barrage beside Gumani.)
+    const pinFirstAnchors = candidates.filter((c) => c.item.data.pinFirst && !c.item.isCard);
     for (const cand of candidates) {
       if (cand.item.isCard) {
+        const blocksPinFirst = pinFirstAnchors.some(
+          (pf) => Math.hypot(pf.sx - cand.sx, pf.sy - cand.sy) < 34
+        );
+        if (blocksPinFirst) continue;
         const clearR = orbitDistM < 30000 ? 28 : 16;
         occupied.push({
           x1: cand.sx - clearR,
@@ -496,13 +502,14 @@ export class LabelSystem {
 
     for (const cand of candidates) {
       const { item, sx, sy, isPinned } = cand;
-      if (shownCount >= MAX_VISIBLE && !isPinned) {
+      const isPinFirst = Boolean(item.data.pinFirst);
+      if (shownCount >= MAX_VISIBLE && !isPinned && !isPinFirst) {
         this._hideItem(item);
         continue;
       }
 
       const dotBox = { x1: sx - 5, y1: sy - 5, x2: sx + 5, y2: sy + 5 };
-      if (!isPinned && !item.isCard && this._intersectsAny(dotBox, occupied)) {
+      if (!isPinned && !isPinFirst && !item.isCard && this._intersectsAny(dotBox, occupied)) {
         this._hideItem(item);
         continue;
       }
@@ -534,16 +541,12 @@ export class LabelSystem {
             { lx: sx - w - 9, ly: sy - h * 0.5 },
             { lx: sx + 9, ly: sy + 6 },
             { lx: sx - w * 0.5, ly: sy + 10 },
-            ...(isPinned || item.data.pinFirst
+            ...(isPinned || isPinFirst
               ? [
-                  { lx: clampX(sx - w * 0.5), ly: clampY(sy - h - 24) },
-                  { lx: clampX(sx - w * 0.5), ly: clampY(sy + 24) },
-                  { lx: clampX(sx + 24), ly: clampY(sy - h - 14) },
-                  { lx: clampX(sx - w - 24), ly: clampY(sy - h - 14) },
-                  { lx: clampX(sx - w), ly: clampY(sy + 46) },
-                  { lx: clampX(sx - w), ly: clampY(sy - h - 46) },
-                  { lx: clampX(sx - w), ly: clampY(sy + 72) },
-                  { lx: clampX(sx - w), ly: clampY(sy - h - 72) },
+                  { lx: clampX(sx - w * 0.5), ly: clampY(sy - h - 18) },
+                  { lx: clampX(sx - w * 0.5), ly: clampY(sy + 18) },
+                  { lx: clampX(sx + 18), ly: clampY(sy - h * 0.5) },
+                  { lx: clampX(sx - w - 18), ly: clampY(sy - h * 0.5) },
                   { lx: clampX(sx - w * 0.5), ly: clampY(sy - h - 8) },
                 ]
               : []),

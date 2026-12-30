@@ -715,19 +715,38 @@ export class CameraController {
     const ctx = canvas.getContext("2d");
     ctx.clearRect(0, 0, w, h);
 
+    const autoScale = Boolean(this.reachData.region.profileAutoScale);
     const padL = 12 * dpr;
     const padR = 12 * dpr;
-    const padT = 13 * dpr;
-    const padB = 14 * dpr;
+    const padT = (autoScale ? 8 : 13) * dpr;
+    const padB = (autoScale ? 18 : 14) * dpr;
     const plotW = w - padL - padR;
     const plotH = h - padT - padB;
 
     const maxKm = samples[samples.length - 1].km || 1;
-    const minEle = Math.max(100, Math.floor(samples[samples.length - 1].eleM - 120));
-    const maxEle = Math.ceil(samples[0].eleM + 260);
+    let minEle;
+    let maxEle;
+    if (autoScale) {
+      let lo = Infinity;
+      let hi = -Infinity;
+      for (const s of samples) {
+        if (s.eleM < lo) lo = s.eleM;
+        if (s.eleM > hi) hi = s.eleM;
+      }
+      const span = Math.max(10, hi - lo);
+      minEle = Math.max(0, Math.floor(lo - span * 0.12));
+      maxEle = Math.ceil(hi + span * 0.12);
+    } else {
+      minEle = Math.max(100, Math.floor(samples[samples.length - 1].eleM - 120));
+      maxEle = Math.ceil(samples[0].eleM + 260);
+    }
 
     const xOfKm = (km) => padL + (km / maxKm) * plotW;
-    const yOfEle = (ele) => padT + (1.0 - (ele - minEle) / Math.max(100, maxEle - minEle)) * plotH;
+    const yOfEle = (ele) => {
+      const frac = (ele - minEle) / Math.max(autoScale ? 10 : 100, maxEle - minEle);
+      const clamped = autoScale ? Math.max(0, Math.min(1, frac)) : frac;
+      return padT + (1.0 - clamped) * plotH;
+    };
 
     const grad = ctx.createLinearGradient(padL, 0, padL + plotW, 0);
     grad.addColorStop(0.0, "rgba(56, 232, 255, 0.28)");

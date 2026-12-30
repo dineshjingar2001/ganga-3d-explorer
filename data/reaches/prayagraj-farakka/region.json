@@ -21,6 +21,7 @@
   },
   "defaultVerticalScale": 8.0,
   "showExaggerationBadge": true,
+  "profileAutoScale": true,
   "cameraFarM": 5600000.0,
   "maxOrbitDistanceM": 3400000.0,
   "fogNearM": 3200000.0,
@@ -567,12 +568,12 @@
         620.0,
         440.0
       ],
-      "phoneTargetLon": 84.98,
-      "phoneTargetLat": 25.45,
+      "phoneTargetLon": 84.55,
+      "phoneTargetLat": 25.35,
       "phoneCamOffsetKm": [
-        0.0,
-        2250.0,
-        720.0
+        -520.0,
+        1360.0,
+        55.0
       ]
     },
     {
