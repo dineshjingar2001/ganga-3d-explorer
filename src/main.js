@@ -277,6 +277,7 @@ class GangaExplorerApp {
       this.reachData,
       (flight) => this._syncFlightButtons(flight)
     );
+    this.camCtrl.langMode = this.langMode;
     this.camCtrl.controls.addEventListener("start", () => this._hideRiverEndCallout());
 
     const overviewBm = this.reachData.region.cameraBookmarks[0];
@@ -473,8 +474,14 @@ class GangaExplorerApp {
         lbtn.classList.add("active");
         this.langMode = lbtn.dataset.lang;
         if (this.labels) this.labels.setLanguage(this.langMode);
+        if (this.camCtrl) this.camCtrl.langMode = this.langMode;
         this._populateRiverLegend();
         this._updateReachMenuLabels();
+        this._updateFlightReadout();
+        const endEl = document.getElementById("river-end-callout");
+        if (endEl && !endEl.classList.contains("hidden")) {
+          this._showRiverEndCallout();
+        }
         if (this.labels) this.labels.updateSafeZones();
       });
     }
@@ -543,6 +550,19 @@ class GangaExplorerApp {
           el.classList.toggle("active", el.dataset.bmid === "overview");
         }
       }
+    });
+    document.getElementById("btn-river-end-gaumukh")?.addEventListener("click", async () => {
+      this._hideRiverEndCallout();
+      const targetId = this.reachData?.region?.closingCallout?.startFromGaumukhReachId || "gangotri-rishikesh";
+      const entry = this.manifest?.reaches?.find((r) => r.id === targetId && r.status === "active");
+      if (!entry) return;
+      const reachSelect = document.getElementById("reach-select");
+      if (reachSelect) reachSelect.value = entry.id;
+      this.loadingOverlay.classList.remove("fade-out");
+      this._setProgress(15, `Switching to ${entry.name}...`);
+      await this._loadReach(entry);
+      this._setProgress(100, "Ready");
+      setTimeout(() => this.loadingOverlay.classList.add("fade-out"), 140);
     });
     document.addEventListener(
       "click",
@@ -804,7 +824,9 @@ class GangaExplorerApp {
       (lm.category === "peak"
         ? `Himalayan Summit (${lm.eleSource || "Surveyed"})`
         : this.reachData.region.name);
-    document.getElementById("insp-ele").textContent = `${lm.displayElevationM.toLocaleString()} m`;
+    const tidalKm = this.reachData?.region?.tidalFromKm;
+    const isLmTidal = Boolean(lm.isTidal || (typeof tidalKm === "number" && typeof lm.riverKm === "number" && lm.riverKm >= tidalKm));
+    document.getElementById("insp-ele").textContent = this._formatElevation(lm.displayElevationM, lm.riverKm, isLmTidal);
     document.getElementById("insp-coords").textContent = `${lm.lat.toFixed(4)}\u00B0N, ${lm.lon.toFixed(4)}\u00B0E`;
     const tierNames = {
       1: "Tier 1 (Macro)",
@@ -905,28 +927,49 @@ class GangaExplorerApp {
     this.camCtrl.drawElevationProfile(document.getElementById("profile-canvas"));
   }
 
+  _formatElevation(eleM, km = null, forceTidal = false) {
+    const tidalKm = this.reachData?.region?.tidalFromKm;
+    const isTidal = Boolean(forceTidal || (typeof tidalKm === "number" && typeof km === "number" && km >= tidalKm));
+    if (isTidal) {
+      if (this.langMode === "hi") return "समुद्र तल के पास";
+      if (this.langMode === "both") {
+        return "near sea level / समुद्र तल के पास";
+      }
+      return "near sea level";
+    }
+    return `${Math.round(eleM).toLocaleString()} m`;
+  }
+
   _showRiverEndCallout() {
     const el = document.getElementById("river-end-callout");
     const txt = document.getElementById("river-end-text");
     const btnAgain = document.getElementById("btn-river-end-again");
     const btnOv = document.getElementById("btn-river-end-overview");
+    const btnGaumukh = document.getElementById("btn-river-end-gaumukh");
     if (!el || !txt || !btnAgain || !btnOv) return;
 
     const custom = this.reachData?.region?.closingCallout;
     const hiMsg = custom?.hi || "नक्शा यहाँ समाप्त होता है, गंगा आगे ऋषिकेश की ओर बहती है";
     const enMsg = custom?.en || "The map ends here. The Ganga flows on towards Rishikesh.";
+    const showGaumukh = Boolean(custom?.startFromGaumukhReachId);
     if (this.langMode === "hi") {
       txt.textContent = hiMsg;
       btnAgain.textContent = "फिर से देखें";
       btnOv.textContent = "पूरा नक्शा";
+      if (btnGaumukh) btnGaumukh.textContent = "गोमुख से शुरू करें";
     } else if (this.langMode === "both") {
       txt.textContent = `${hiMsg} / ${enMsg}`;
       btnAgain.textContent = "Watch again / फिर से देखें";
       btnOv.textContent = "Overview / पूरा नक्शा";
+      if (btnGaumukh) btnGaumukh.textContent = "Start from Gaumukh / गोमुख से शुरू करें";
     } else {
       txt.textContent = enMsg;
       btnAgain.textContent = "Watch again";
       btnOv.textContent = "Overview";
+      if (btnGaumukh) btnGaumukh.textContent = "Start from Gaumukh";
+    }
+    if (btnGaumukh) {
+      btnGaumukh.classList.toggle("hidden", !showGaumukh);
     }
     el.classList.remove("hidden");
   }
@@ -975,7 +1018,11 @@ class GangaExplorerApp {
       : "";
     document.getElementById("flight-river-name").textContent = tele.riverName;
     document.getElementById("flight-km").innerHTML = `${tele.km.toFixed(1)} / ${tele.totalKm.toFixed(1)} km${clipHtml}`;
-    document.getElementById("flight-ele").textContent = `${Math.round(tele.eleM).toLocaleString()} m`;
+    const eleEl = document.getElementById("flight-ele");
+    const tidalKm = this.reachData?.region?.tidalFromKm;
+    const isTidal = Boolean(tele.isTidal || (typeof tidalKm === "number" && tele.km >= tidalKm));
+    eleEl.textContent = this._formatElevation(tele.eleM, tele.km, isTidal);
+    eleEl.classList.toggle("ele-tidal", isTidal);
     document.getElementById("flight-stage").textContent = tele.stage;
     if (this.labels) {
       if (tele.activePrayagId || tele.activeStopName) {

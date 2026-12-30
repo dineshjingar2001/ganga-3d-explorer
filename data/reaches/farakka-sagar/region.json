@@ -1,0 +1,680 @@
+{
+  "id": "farakka-sagar",
+  "name": "Farakka to Ganga Sagar",
+  "nameHi": "फरक्का से गंगासागर",
+  "basin": "Ganga (Ganges) River Basin — Lower Bengal Delta & Bay of Bengal",
+  "reachOrder": 6,
+  "bbox": {
+    "lonMin": 87.2,
+    "latMin": 21.32,
+    "lonMax": 89.2,
+    "latMax": 25.15
+  },
+  "projection": {
+    "type": "LocalMetricEquirectangular",
+    "centerLon": 88.2,
+    "centerLat": 23.235,
+    "metersPerDegLon": 102376.648,
+    "metersPerDegLat": 111132.92,
+    "worldWidthM": 204753.3,
+    "worldDepthM": 425639.1
+  },
+  "defaultVerticalScale": 8.0,
+  "showExaggerationBadge": true,
+  "profileAutoScale": true,
+  "tidalFromKm": 334.5,
+  "seaMouthFadeLatRange": [
+    21.66,
+    21.53
+  ],
+  "seaMouthFadeEllipsoid": {
+    "centerLon": 88.06,
+    "centerLat": 21.84,
+    "rxInnerM": 13500.0,
+    "rxOuterM": 26500.0,
+    "rzInnerM": 21000.0,
+    "rzOuterM": 34500.0
+  },
+  "seaLevelTaperLatRange": [
+    22.25,
+    21.65
+  ],
+  "cameraFarM": 4200000.0,
+  "maxOrbitDistanceM": 2400000.0,
+  "fogNearM": 2200000.0,
+  "fogFarM": 4000000.0,
+  "labelDistScale": 6.0,
+  "beaconScaleMax": 5.0,
+  "ribbonResampleStepM": 240.0,
+  "ribbonMaxClearM": 120.0,
+  "ribbonViewBiasMaxM": 160.0,
+  "waterLiftM": 28.0,
+  "waterFillLiftM": 22.0,
+  "flyDurationSec": 84.0,
+  "flyStepKm": 1.3,
+  "flyCamBackM": 13500.0,
+  "flyCamHeightM": 6800.0,
+  "flyMinGroundM": 650.0,
+  "tourApproachOffset": 0.015,
+  "terrain": {
+    "elevationFile": "elevation_u16.bin",
+    "riverCarveFile": "river_carve_sparse.bin",
+    "cols": 321,
+    "rows": 641,
+    "eleMinM": 0.0,
+    "eleMaxM": 544.9136962890625,
+    "sourceResolutionM": 30,
+    "textures": {
+      "satelliteHigh": "sentinel2_2016_4096.jpg",
+      "satelliteBalanced": "sentinel2_2016_2048.jpg",
+      "normalAo": "normal_ao_1024.jpg"
+    },
+    "adaptiveMesh": {
+      "riverDistFile": "river_dist_u8.bin",
+      "distCols": 161,
+      "distRows": 321,
+      "maxCellSize": 8,
+      "fineRadiusKm": 2.2,
+      "midRadiusKm": 6.0,
+      "coarseRadiusKm": 14.0
+    },
+    "detailPatches": [
+      {
+        "id": "farakka",
+        "name": "Farakka Barrage",
+        "file": "detail_tiles/farakka_s2_2016.jpg",
+        "file2016": "detail_tiles/farakka_s2_2016.jpg",
+        "centerLon": 87.93279,
+        "centerLat": 24.80456,
+        "uvBounds": [
+          0.256395,
+          0.852366,
+          0.476395,
+          0.967248
+        ],
+        "bbox": [
+          87.71279,
+          24.58456,
+          88.15279,
+          25.02456
+        ]
+      },
+      {
+        "id": "murshidabad",
+        "name": "Murshidabad",
+        "file": "detail_tiles/murshidabad_s2_2016.jpg",
+        "file2016": "detail_tiles/murshidabad_s2_2016.jpg",
+        "centerLon": 88.2721,
+        "centerLat": 24.1746,
+        "uvBounds": [
+          0.42605,
+          0.687885,
+          0.64605,
+          0.802768
+        ],
+        "bbox": [
+          88.0521,
+          23.9546,
+          88.4921,
+          24.3946
+        ]
+      },
+      {
+        "id": "katwa",
+        "name": "Katwa",
+        "file": "detail_tiles/katwa_s2_2016.jpg",
+        "file2016": "detail_tiles/katwa_s2_2016.jpg",
+        "centerLon": 88.1287,
+        "centerLat": 23.6443,
+        "uvBounds": [
+          0.35435,
+          0.549426,
+          0.57435,
+          0.664308
+        ],
+        "bbox": [
+          87.9087,
+          23.4243,
+          88.3487,
+          23.8643
+        ]
+      },
+      {
+        "id": "nabadwip",
+        "name": "Nabadwip",
+        "file": "detail_tiles/nabadwip_s2_2016.jpg",
+        "file2016": "detail_tiles/nabadwip_s2_2016.jpg",
+        "centerLon": 88.3658,
+        "centerLat": 23.4087,
+        "uvBounds": [
+          0.4729,
+          0.487911,
+          0.6929,
+          0.602794
+        ],
+        "bbox": [
+          88.1458,
+          23.1887,
+          88.5858,
+          23.6287
+        ]
+      },
+      {
+        "id": "tribeni",
+        "name": "Tribeni",
+        "file": "detail_tiles/tribeni_s2_2016.jpg",
+        "file2016": "detail_tiles/tribeni_s2_2016.jpg",
+        "centerLon": 88.3983,
+        "centerLat": 22.9903,
+        "uvBounds": [
+          0.48915,
+          0.378668,
+          0.70915,
+          0.493551
+        ],
+        "bbox": [
+          88.1783,
+          22.7703,
+          88.6183,
+          23.2103
+        ]
+      },
+      {
+        "id": "kolkata",
+        "name": "Kolkata",
+        "file": "detail_tiles/kolkata_s2_2016.jpg",
+        "file2016": "detail_tiles/kolkata_s2_2016.jpg",
+        "centerLon": 88.347,
+        "centerLat": 22.575,
+        "uvBounds": [
+          0.4635,
+          0.270235,
+          0.6835,
+          0.385117
+        ],
+        "bbox": [
+          88.127,
+          22.355,
+          88.567,
+          22.795
+        ]
+      },
+      {
+        "id": "diamond_harbour",
+        "name": "Diamond Harbour",
+        "file": "detail_tiles/diamond_harbour_s2_2016.jpg",
+        "file2016": "detail_tiles/diamond_harbour_s2_2016.jpg",
+        "centerLon": 88.1895,
+        "centerLat": 22.1927,
+        "uvBounds": [
+          0.38475,
+          0.170418,
+          0.60475,
+          0.2853
+        ],
+        "bbox": [
+          87.9695,
+          21.9727,
+          88.4095,
+          22.4127
+        ]
+      },
+      {
+        "id": "haldia",
+        "name": "Haldia",
+        "file": "detail_tiles/haldia_s2_2016.jpg",
+        "file2016": "detail_tiles/haldia_s2_2016.jpg",
+        "centerLon": 88.0633,
+        "centerLat": 22.0281,
+        "uvBounds": [
+          0.32165,
+          0.127441,
+          0.54165,
+          0.242324
+        ],
+        "bbox": [
+          87.8433,
+          21.8081,
+          88.2833,
+          22.2481
+        ]
+      },
+      {
+        "id": "ganga_sagar",
+        "name": "Ganga Sagar",
+        "file": "detail_tiles/ganga_sagar_s2_2016.jpg",
+        "file2016": "detail_tiles/ganga_sagar_s2_2016.jpg",
+        "centerLon": 88.0779,
+        "centerLat": 21.6597,
+        "uvBounds": [
+          0.32895,
+          0.031253,
+          0.54895,
+          0.146136
+        ],
+        "bbox": [
+          87.8579,
+          21.4397,
+          88.2979,
+          21.8797
+        ]
+      }
+    ],
+    "detailPatchMaxDistM": 85000.0,
+    "detailPatchRadiusDeg": 0.22,
+    "base4KUpgradeDistM": 135000.0,
+    "imageryEditions": {
+      "2016": {
+        "label": "Sentinel-2 Cloudless 2016 (EOX, CC BY 4.0)",
+        "satelliteHigh": "sentinel2_2016_4096.jpg",
+        "satelliteBalanced": "sentinel2_2016_2048.jpg",
+        "detailSuffix": "_s2_2016.jpg",
+        "attributionShort": "Sentinel-2 cloudless (s2maps.eu) by EOX — Copernicus 2016–17 (CC BY 4.0)",
+        "attributionFull": "Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017) — Licensed under CC BY 4.0.",
+        "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)"
+      }
+    },
+    "defaultImageryEdition": "2016"
+  },
+  "datasets": {
+    "rivers": "rivers.json",
+    "glaciers": "glaciers.json",
+    "waterBodies": "water_bodies.json",
+    "landmarks": [
+      "places.json",
+      "peaks.json",
+      "glaciers_valleys.json",
+      "dams_ghats_temples.json"
+    ],
+    "sources": "sources.json"
+  },
+  "restartLabel": "Restart at Farakka Barrage (0 km)",
+  "closingCallout": {
+    "hi": "गोमुख से गंगासागर तक, यात्रा पूरी हुई",
+    "en": "From Gaumukh to Ganga Sagar, the journey is complete.",
+    "startFromGaumukhReachId": "gangotri-rishikesh"
+  },
+  "wideEndView": {
+    "camLon": 88.04,
+    "camLat": 21.02,
+    "camAltM": 56000.0,
+    "lookLon": 88.08,
+    "lookLat": 21.66,
+    "lookAltM": 100.0
+  },
+  "tour": {
+    "id": "farakka-sagar-tour",
+    "buttonLabel": "Ganga Sagar Tour",
+    "buttonLabelHi": "गंगासागर यात्रा",
+    "pauseDurationSec": 3.5,
+    "waitForStopCalloutOnScreen": true,
+    "stops": [
+      {
+        "id": "farakka",
+        "name": "Farakka Barrage",
+        "nameHi": "फरक्का बैराज",
+        "nameHiSource": "provided by editor",
+        "subtitle": "Barrage diverting Ganga water into the 38 km Farakka Feeder Canal",
+        "lon": 87.93279,
+        "lat": 24.80456,
+        "camOffsetKm": [
+          -14.0,
+          11.5,
+          18.0
+        ],
+        "osmId": "way/205729455",
+        "primaryRiver": "Farakka Feeder Canal",
+        "primaryRiverHi": "",
+        "primaryColor": "#38bdf8",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#38bdf8",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 22.2,
+        "riverKm": 0.0,
+        "order": 1,
+        "isTidal": false
+      },
+      {
+        "id": "murshidabad",
+        "name": "Murshidabad",
+        "nameHi": "मुर्शिदाबाद",
+        "nameHiSource": "provided by editor",
+        "subtitle": "Historic riverside capital of Bengal on the Bhagirathi",
+        "lon": 88.2721,
+        "lat": 24.1746,
+        "camOffsetKm": [
+          -13.0,
+          10.5,
+          16.0
+        ],
+        "osmId": "node/245720417",
+        "primaryRiver": "Bhagirathi",
+        "primaryRiverHi": "",
+        "primaryColor": "#e2e8f0",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#38bdf8",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 15.4,
+        "riverKm": 108.3,
+        "order": 2,
+        "isTidal": false
+      },
+      {
+        "id": "katwa",
+        "name": "Katwa",
+        "nameHi": "कटवा",
+        "nameHiSource": "provided by editor",
+        "subtitle": "Town where the Ajay River joins the Bhagirathi",
+        "lon": 88.1287,
+        "lat": 23.6443,
+        "camOffsetKm": [
+          -13.0,
+          10.5,
+          16.0
+        ],
+        "osmId": "node/245715096",
+        "primaryRiver": "Bhagirathi",
+        "joiningRiver": "Ajay",
+        "joiningColor": "#a855f7",
+        "primaryRiverHi": "",
+        "primaryColor": "#e2e8f0",
+        "joiningRiverHi": "",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 10.2,
+        "riverKm": 188.8,
+        "order": 3,
+        "isTidal": false
+      },
+      {
+        "id": "nabadwip",
+        "name": "Nabadwip",
+        "nameHi": "नवद्वीप",
+        "nameHiSource": "OSM name:hi",
+        "subtitle": "Confluence of the Bhagirathi and Jalangi, marking the start of the Hooghly",
+        "lon": 88.3658,
+        "lat": 23.4087,
+        "camOffsetKm": [
+          -13.0,
+          10.5,
+          16.0
+        ],
+        "osmId": "node/245713401",
+        "primaryRiver": "Bhagirathi",
+        "joiningRiver": "Jalangi",
+        "joiningColor": "#2dd4bf",
+        "primaryRiverHi": "",
+        "primaryColor": "#e2e8f0",
+        "joiningRiverHi": "",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 5.8,
+        "riverKm": 252.3,
+        "order": 4,
+        "isTidal": false
+      },
+      {
+        "id": "tribeni",
+        "name": "Tribeni",
+        "nameHi": "त्रिवेणी",
+        "nameHiSource": "provided by editor",
+        "subtitle": "Historic confluence near the Saraswati and Kunti branches on the tidal Hooghly",
+        "lon": 88.3983,
+        "lat": 22.9903,
+        "camOffsetKm": [
+          -13.0,
+          10.5,
+          16.0
+        ],
+        "osmId": "node/310990693",
+        "primaryRiver": "Hooghly",
+        "primaryRiverHi": "",
+        "primaryColor": "#e2e8f0",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#38bdf8",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 2.1,
+        "riverKm": 336.5,
+        "order": 5,
+        "isTidal": true
+      },
+      {
+        "id": "kolkata",
+        "name": "Kolkata",
+        "nameHi": "कोलकाता",
+        "nameHiSource": "OSM name:hi",
+        "subtitle": "Metropolis and historic river port straddling the tidal Hooghly",
+        "lon": 88.347,
+        "lat": 22.575,
+        "camOffsetKm": [
+          -15.0,
+          11.5,
+          18.0
+        ],
+        "osmId": "node/245707150",
+        "primaryRiver": "Hooghly",
+        "primaryRiverHi": "",
+        "primaryColor": "#e2e8f0",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#38bdf8",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 0.5,
+        "riverKm": 389.1,
+        "order": 6,
+        "isTidal": true
+      },
+      {
+        "id": "diamond_harbour",
+        "name": "Diamond Harbour",
+        "nameHi": "डायमंड हार्बर",
+        "nameHiSource": "OSM name:hi",
+        "subtitle": "Wide bend of the Hooghly below the Damodar and Rupnarayan confluences",
+        "lon": 88.1895,
+        "lat": 22.1927,
+        "camOffsetKm": [
+          -18.0,
+          13.5,
+          22.0
+        ],
+        "osmId": "node/245703098",
+        "primaryRiver": "Hooghly",
+        "primaryRiverHi": "",
+        "primaryColor": "#e2e8f0",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#38bdf8",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 0.0,
+        "riverKm": 464.8,
+        "order": 7,
+        "isTidal": true
+      },
+      {
+        "id": "haldia",
+        "name": "Haldia",
+        "nameHi": "हल्दिया",
+        "nameHiSource": "OSM name:hi",
+        "subtitle": "Port city at the Haldi confluence where the Hooghly widens into its estuary",
+        "lon": 88.0633,
+        "lat": 22.0281,
+        "camOffsetKm": [
+          -18.0,
+          14.0,
+          24.0
+        ],
+        "osmId": "node/733558709",
+        "primaryRiver": "Hooghly",
+        "joiningRiver": "Haldi",
+        "joiningColor": "#e879f9",
+        "primaryRiverHi": "",
+        "primaryColor": "#e2e8f0",
+        "joiningRiverHi": "",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 0.0,
+        "riverKm": 488.9,
+        "order": 8,
+        "isTidal": true
+      },
+      {
+        "id": "ganga_sagar",
+        "name": "Ganga Sagar",
+        "nameHi": "गंगासागर",
+        "nameHiSource": "provided by editor",
+        "subtitle": "Southern tip of Sagar Island where the Ganga meets the Bay of Bengal",
+        "lon": 88.0779,
+        "lat": 21.6597,
+        "camOffsetKm": [
+          -22.0,
+          17.5,
+          32.0
+        ],
+        "osmId": "node/245696729",
+        "primaryRiver": "Hooghly",
+        "callout": {
+          "hi": "यहाँ गंगा सागर से मिलती है",
+          "en": "Here the Ganga meets the sea"
+        },
+        "primaryRiverHi": "",
+        "primaryColor": "#e2e8f0",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#38bdf8",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 0.0,
+        "riverKm": 529.6,
+        "order": 9,
+        "isTidal": true
+      }
+    ]
+  },
+  "cameraBookmarks": [
+    {
+      "id": "overview",
+      "label": "Overview",
+      "targetLon": 88.2,
+      "targetLat": 22.88,
+      "camOffsetKm": [
+        -165.0,
+        560.0,
+        480.0
+      ],
+      "phoneTargetLon": 88.16,
+      "phoneTargetLat": 22.74,
+      "phoneCamOffsetKm": [
+        0.0,
+        820.0,
+        440.0
+      ]
+    },
+    {
+      "id": "farakka",
+      "label": "Farakka",
+      "targetLon": 87.93279,
+      "targetLat": 24.80456,
+      "camOffsetKm": [
+        -14.0,
+        11.5,
+        18.0
+      ]
+    },
+    {
+      "id": "murshidabad",
+      "label": "Murshidabad",
+      "targetLon": 88.2721,
+      "targetLat": 24.1746,
+      "camOffsetKm": [
+        -13.0,
+        10.5,
+        16.0
+      ]
+    },
+    {
+      "id": "katwa",
+      "label": "Katwa",
+      "targetLon": 88.1287,
+      "targetLat": 23.6443,
+      "camOffsetKm": [
+        -13.0,
+        10.5,
+        16.0
+      ]
+    },
+    {
+      "id": "nabadwip",
+      "label": "Nabadwip",
+      "targetLon": 88.3658,
+      "targetLat": 23.4087,
+      "camOffsetKm": [
+        -13.0,
+        10.5,
+        16.0
+      ]
+    },
+    {
+      "id": "tribeni",
+      "label": "Tribeni",
+      "targetLon": 88.3983,
+      "targetLat": 22.9903,
+      "camOffsetKm": [
+        -13.0,
+        10.5,
+        16.0
+      ]
+    },
+    {
+      "id": "kolkata",
+      "label": "Kolkata",
+      "targetLon": 88.347,
+      "targetLat": 22.575,
+      "camOffsetKm": [
+        -15.0,
+        11.5,
+        18.0
+      ]
+    },
+    {
+      "id": "diamond_harbour",
+      "label": "Diamond H.",
+      "targetLon": 88.1895,
+      "targetLat": 22.1927,
+      "camOffsetKm": [
+        -18.0,
+        13.5,
+        22.0
+      ]
+    },
+    {
+      "id": "haldia",
+      "label": "Haldia",
+      "targetLon": 88.0633,
+      "targetLat": 22.0281,
+      "camOffsetKm": [
+        -18.0,
+        14.0,
+        24.0
+      ]
+    },
+    {
+      "id": "ganga_sagar",
+      "label": "Ganga Sagar",
+      "targetLon": 88.0779,
+      "targetLat": 21.6597,
+      "camOffsetKm": [
+        -22.0,
+        17.5,
+        32.0
+      ]
+    }
+  ]
+}

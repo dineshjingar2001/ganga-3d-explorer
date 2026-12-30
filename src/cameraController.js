@@ -51,6 +51,7 @@ export class CameraController {
     this._bindKeyboard();
 
     this.tween = null;
+    this.langMode = "en";
     this.milestones = reachData.rivers.milestones || DEFAULT_MILESTONES;
 
     const confluences = reachData.rivers.confluences || [];
@@ -451,19 +452,40 @@ export class CameraController {
 
     const idx = Math.min(samples.length - 1, Math.floor(this.flight.progress * (samples.length - 1)));
     const s = samples[idx];
-    const riverName =
+    let riverName =
       s.km < this.flight.confluenceKm - 0.3 ? this.flight.upperRiverName : this.flight.lowerRiverName;
+    const segs = this.reachData.rivers.flyRiverSegments;
+    if (Array.isArray(segs) && segs.length) {
+      for (const seg of segs) {
+        if (s.km <= seg.maxKm) {
+          riverName = seg.name;
+          break;
+        }
+      }
+    }
+
+    const tidalKm = this.reachData.region.tidalFromKm;
+    const fmtStopEle = (eleM, km, forceTidal) => {
+      if (forceTidal || (typeof tidalKm === "number" && km >= tidalKm)) {
+        if (this.langMode === "hi") return "समुद्र तल के पास";
+        if (this.langMode === "both") return "near sea level / समुद्र तल के पास";
+        return "near sea level";
+      }
+      return `${Math.round(eleM)} m`;
+    };
 
     if (this.flight.pausingAtStop) {
       const ps = this.flight.pausingAtStop;
       const totalStops = this.flight.tourStops.length || 5;
       const rName = ps.joiningRiver ? `${ps.primaryRiver} + ${ps.joiningRiver}` : ps.primaryRiver;
+      const isTidal = Boolean(ps.isTidal || (typeof tidalKm === "number" && ps.riverKm >= tidalKm));
       return {
         km: ps.riverKm,
         totalKm: samples[samples.length - 1].km,
         eleM: ps.elevationM,
+        isTidal,
         riverName: rName,
-        stage: `Stop ${ps.order}/${totalStops}: ${ps.name} (${Math.round(ps.elevationM)} m) \u2014 Pausing ${Math.ceil(
+        stage: `Stop ${ps.order}/${totalStops}: ${ps.name} (${fmtStopEle(ps.elevationM, ps.riverKm, isTidal)}) \u2014 Pausing ${Math.ceil(
           this.flight.pauseRemainingSec
         )}s`,
         activePrayagId: ps.id,
@@ -474,6 +496,7 @@ export class CameraController {
     if (this.flight.focusedConfluence && !this.flight.playing) {
       const fc = this.flight.focusedConfluence;
       const kmVal = fc.riverKm ?? fc.riverKmFromGaumukh ?? s.km;
+      const isTidal = Boolean(fc.isTidal || (typeof tidalKm === "number" && kmVal >= tidalKm));
       const shortRivers =
         fc.primaryRiver && fc.joiningRiver
           ? `${fc.primaryRiver} + ${fc.joiningRiver}`
@@ -482,6 +505,7 @@ export class CameraController {
         km: kmVal,
         totalKm: samples[samples.length - 1].km,
         eleM: fc.elevationM,
+        isTidal,
         riverName: shortRivers,
         stage: /\bconfluence\b/i.test(fc.name) ? fc.name : `${fc.name} Confluence`,
         activePrayagId: fc.id || null,

@@ -204,6 +204,17 @@ html, body {
   background: linear-gradient(135deg, rgba(14, 135, 166, 0.96), rgba(13, 168, 154, 0.96));
 }
 
+.river-end-btn-gold {
+  border-color: rgba(251, 191, 36, 0.78);
+  background: linear-gradient(135deg, rgba(180, 83, 9, 0.92), rgba(217, 119, 6, 0.92));
+  color: #fffbeb;
+}
+
+.river-end-btn-gold:hover {
+  border-color: #fde68a;
+  background: linear-gradient(135deg, rgba(217, 119, 6, 0.96), rgba(245, 158, 11, 0.96));
+}
+
 .map-label.cat-place.tier-1 {
   background: rgba(12, 23, 40, 0.9);
   border-color: rgba(255, 255, 255, 0.45);
@@ -1529,6 +1540,11 @@ html, body {
   .tele-stat {
     flex-shrink: 0;
     white-space: nowrap;
+  }
+  .tele-stat.ele-tidal {
+    font-size: 8.6px;
+    letter-spacing: -0.01em;
+    color: #93c5fd;
   }
   .km-map-note,
   #flight-ele + .tele-sep,

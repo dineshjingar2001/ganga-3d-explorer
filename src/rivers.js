@@ -506,11 +506,52 @@ export class RiverSystem {
       `,
     });
 
+    const seaFadeRange = this.reachData.region.seaMouthFadeLatRange || null;
+    const seaFadeZ = seaFadeRange
+      ? new THREE.Vector2(
+          this.projector.lonLatToXZ(this.reachData.region.projection.centerLon, seaFadeRange[0]).z,
+          this.projector.lonLatToXZ(this.reachData.region.projection.centerLon, seaFadeRange[1]).z
+        )
+      : new THREE.Vector2(1e9, 2e9);
+
+    const seaFadeEllip = this.reachData.region.seaMouthFadeEllipsoid || null;
+    const seaFadeCenter = seaFadeEllip
+      ? (() => {
+          const p = this.projector.lonLatToXZ(seaFadeEllip.centerLon, seaFadeEllip.centerLat);
+          return new THREE.Vector2(p.x, p.z);
+        })()
+      : new THREE.Vector2(0.0, -1e9);
+    const seaFadeRadii = seaFadeEllip
+      ? new THREE.Vector4(
+          seaFadeEllip.rxInnerM,
+          seaFadeEllip.rxOuterM,
+          seaFadeEllip.rzInnerM,
+          seaFadeEllip.rzOuterM
+        )
+      : new THREE.Vector4(1e9, 2e9, 1e9, 2e9);
+
+    const seaTaperRange = this.reachData.region.seaLevelTaperLatRange || null;
+    const seaTaperZ = seaTaperRange
+      ? [
+          this.projector.lonLatToXZ(this.reachData.region.projection.centerLon, seaTaperRange[0]).z,
+          this.projector.lonLatToXZ(this.reachData.region.projection.centerLon, seaTaperRange[1]).z,
+        ]
+      : null;
+
+    const effectiveLiftAtZ = (baseLift, z) => {
+      if (!seaTaperZ) return baseLift;
+      const t = THREE.MathUtils.clamp((z - seaTaperZ[0]) / Math.max(1.0, seaTaperZ[1] - seaTaperZ[0]), 0.0, 1.0);
+      return THREE.MathUtils.lerp(baseLift, 2.2, t * t * (3.0 - 2.0 * t));
+    };
+
     const createDrapedWaterMat = (writeDepth) =>
       new THREE.ShaderMaterial({
         uniforms: {
           uTime: this.uniforms.uTime,
           uCamPos: this.uniforms.uCamPos,
+          uSeaFadeZ: { value: seaFadeZ },
+          uSeaFadeCenter: { value: seaFadeCenter },
+          uSeaFadeRadii: { value: seaFadeRadii },
         },
         transparent: true,
         depthWrite: writeDepth,
@@ -533,6 +574,9 @@ export class RiverSystem {
         fragmentShader: /* glsl */ `
           uniform float uTime;
           uniform vec3 uCamPos;
+          uniform vec2 uSeaFadeZ;
+          uniform vec2 uSeaFadeCenter;
+          uniform vec4 uSeaFadeRadii;
           varying vec3 vWorldPos;
           varying vec2 vChannelWeight;
 
@@ -592,7 +636,17 @@ export class RiverSystem {
             float spec = pow(max(dot(N, H), 0.0), 56.0) * (0.18 + 0.24 * ripple);
             col += vec3(0.96, 0.98, 1.0) * spec;
 
-            gl_FragColor = vec4(col, 0.92);
+            float seaFade = 1.0 - smoothstep(uSeaFadeZ.x, uSeaFadeZ.y, vWorldPos.z);
+            // Optional smooth radial/elliptical fade south of the estuary mouth so no polygon side edge ever shows in open sea
+            if (vWorldPos.z > uSeaFadeCenter.y && uSeaFadeRadii.y < 1e8) {
+              vec2 dp = vWorldPos.xz - uSeaFadeCenter;
+              float rIn = length(vec2(dp.x / max(1.0, uSeaFadeRadii.x), max(0.0, dp.y) / max(1.0, uSeaFadeRadii.z)));
+              float rOut = length(vec2(dp.x / max(1.0, uSeaFadeRadii.y), max(0.0, dp.y) / max(1.0, uSeaFadeRadii.w)));
+              float tRadial = rIn <= 1.0 ? 0.0 : clamp((rIn - 1.0) / max(0.001, rIn - rOut), 0.0, 1.0);
+              seaFade = min(seaFade, 1.0 - smoothstep(0.0, 1.0, tRadial));
+            }
+            if (seaFade < 0.01) discard;
+            gl_FragColor = vec4(col, 0.92 * seaFade);
           }
         `,
       });
@@ -611,6 +665,7 @@ export class RiverSystem {
     const blueChains = [
       toWorldChain("upper_ganga_canal"),
       toWorldChain("har_ki_pauri_channel"),
+      toWorldChain("farakka_feeder_canal"),
     ].filter((c) => c.length >= 2);
     const chilaChain = toWorldChain("chila_power_channel");
 
@@ -715,7 +770,7 @@ export class RiverSystem {
       for (let i = 0; i < verts.length; i++) {
         const x = verts[i][0];
         const z = verts[i][1];
-        const y = this.terrain.sampleMeshHeight(x, z, true) + liftM;
+        const y = this.terrain.sampleMeshHeight(x, z, true) + effectiveLiftAtZ(liftM, z);
         outPos[i * 3] = x;
         outPos[i * 3 + 1] = y;
         outPos[i * 3 + 2] = z;
@@ -737,13 +792,14 @@ export class RiverSystem {
       return g;
     };
 
-    const buildCenterlineStripGeom = (centerlineLL, halfWidthM = 38.0, liftM = 4.6) => {
+    const buildCenterlineStripGeom = (centerlineLL, halfWidthM = 38.0, liftM = 4.6, isCanal = false) => {
       const worldPts = centerlineLL.map((p) => this.projector.lonLatToXZ(p[0], p[1]));
       const n = worldPts.length;
       if (n < 2) return null;
       const pos = [];
       const weights = [];
       const idx = [];
+      const wBlue = isCanal ? 1.0 : 0.0;
       for (let i = 0; i < n; i++) {
         const curr = worldPts[i];
         const prev = worldPts[Math.max(0, i - 1)];
@@ -759,11 +815,11 @@ export class RiverSystem {
         const lz = curr.z - pz * halfWidthM;
         const rx = curr.x + px * halfWidthM;
         const rz = curr.z + pz * halfWidthM;
-        const yL = this.terrain.sampleMeshHeight(lx, lz, true) + liftM;
-        const yC = this.terrain.sampleMeshHeight(curr.x, curr.z, true) + liftM;
-        const yR = this.terrain.sampleMeshHeight(rx, rz, true) + liftM;
+        const yL = this.terrain.sampleMeshHeight(lx, lz, true) + effectiveLiftAtZ(liftM, lz);
+        const yC = this.terrain.sampleMeshHeight(curr.x, curr.z, true) + effectiveLiftAtZ(liftM, curr.z);
+        const yR = this.terrain.sampleMeshHeight(rx, rz, true) + effectiveLiftAtZ(liftM, rz);
         pos.push(lx, yL, lz, curr.x, yC, curr.z, rx, yR, rz);
-        weights.push(0, 0, 0, 0, 0, 0);
+        weights.push(wBlue, 0, wBlue, 0, wBlue, 0);
         if (i < n - 1) {
           const b0 = i * 3;
           const b1 = (i + 1) * 3;
@@ -786,7 +842,8 @@ export class RiverSystem {
     for (const wb of list) {
       if (wb.mode === "draped" && wb.approximateWidth && Array.isArray(wb.centerline) && wb.centerline.length >= 2) {
         const halfW = (wb.widthMeters || 76) * 0.5;
-        const stripGeom = buildCenterlineStripGeom(wb.centerline, halfW, waterFillLiftBase);
+        const isCanal = wb.kind === "canal";
+        const stripGeom = buildCenterlineStripGeom(wb.centerline, halfW, isCanal ? waterLiftBase + 0.8 : waterFillLiftBase, isCanal);
         if (stripGeom) {
           const mesh = new THREE.Mesh(stripGeom, drapedRiverFillMat);
           mesh.renderOrder = 3;

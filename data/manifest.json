@@ -84,9 +84,19 @@
     },
     {
       "id": "farakka-sagar",
-      "name": "Farakka to Ganga Sagar (Delta)",
-      "status": "extensible_slot",
-      "path": "data/reaches/farakka-sagar/region.json"
+      "name": "Farakka to Ganga Sagar",
+      "status": "active",
+      "path": "data/reaches/farakka-sagar/region.json",
+      "nameEn": "Farakka to Ganga Sagar",
+      "nameHi": "फरक्का से गंगासागर",
+      "riverKmSpan": [
+        0,
+        543.3
+      ],
+      "elevationSpanM": [
+        0,
+        22
+      ]
     }
   ]
 }
