@@ -1,0 +1,700 @@
+{
+  "id": "prayagraj-farakka",
+  "name": "Prayagraj to Farakka",
+  "nameHi": "प्रयागराज से फरक्का",
+  "basin": "Ganga (Ganges) River Basin — Middle & Lower Gangetic Plain",
+  "reachOrder": 5,
+  "bbox": {
+    "lonMin": 81.5,
+    "latMin": 24.1,
+    "lonMax": 88.45,
+    "latMax": 27.15
+  },
+  "projection": {
+    "type": "LocalMetricEquirectangular",
+    "centerLon": 84.975,
+    "centerLat": 25.625,
+    "metersPerDegLon": 100454.708,
+    "metersPerDegLat": 111132.92,
+    "worldWidthM": 698160.2,
+    "worldDepthM": 338955.4
+  },
+  "defaultVerticalScale": 8.0,
+  "showExaggerationBadge": true,
+  "cameraFarM": 5600000.0,
+  "maxOrbitDistanceM": 3400000.0,
+  "fogNearM": 3200000.0,
+  "fogFarM": 5400000.0,
+  "labelDistScale": 9.0,
+  "beaconScaleMax": 6.5,
+  "ribbonResampleStepM": 280.0,
+  "ribbonMaxClearM": 180.0,
+  "ribbonViewBiasMaxM": 240.0,
+  "waterLiftM": 44.0,
+  "waterFillLiftM": 32.0,
+  "flyDurationSec": 95.0,
+  "flyStepKm": 1.8,
+  "flyCamBackM": 16000.0,
+  "flyCamHeightM": 8200.0,
+  "flyMinGroundM": 750.0,
+  "tourApproachOffset": 0.014,
+  "terrain": {
+    "elevationFile": "elevation_u16.bin",
+    "riverCarveFile": "river_carve_sparse.bin",
+    "cols": 641,
+    "rows": 321,
+    "eleMinM": 13.0,
+    "eleMaxM": 3453.0,
+    "sourceResolutionM": 30,
+    "textures": {
+      "satelliteHigh": "sentinel2_2016_4096.jpg",
+      "satelliteBalanced": "sentinel2_2016_2048.jpg",
+      "normalAo": "normal_ao_1024.jpg"
+    },
+    "adaptiveMesh": {
+      "riverDistFile": "river_dist_u8.bin",
+      "distCols": 321,
+      "distRows": 161,
+      "maxCellSize": 8,
+      "fineRadiusKm": 2.5,
+      "midRadiusKm": 7.0,
+      "coarseRadiusKm": 18.0
+    },
+    "detailPatches": [
+      {
+        "id": "sangam",
+        "name": "Prayagraj Sangam",
+        "centerLon": 81.89233,
+        "centerLat": 25.42223,
+        "file": "detail_tiles/sangam_s2_2016.jpg",
+        "uvBounds": [
+          0.038465,
+          0.396797,
+          0.074436,
+          0.470239
+        ],
+        "sizeKB": 220.7
+      },
+      {
+        "id": "mirzapur",
+        "name": "Mirzapur",
+        "centerLon": 82.569,
+        "centerLat": 25.14613,
+        "file": "detail_tiles/mirzapur_s2_2016.jpg",
+        "uvBounds": [
+          0.135827,
+          0.306272,
+          0.171799,
+          0.379715
+        ],
+        "sizeKB": 241.3
+      },
+      {
+        "id": "varanasi",
+        "name": "Varanasi",
+        "centerLon": 83.00763,
+        "centerLat": 25.311,
+        "file": "detail_tiles/varanasi_s2_2016.jpg",
+        "uvBounds": [
+          0.19894,
+          0.360328,
+          0.234911,
+          0.43377
+        ],
+        "sizeKB": 258.7
+      },
+      {
+        "id": "ghazipur",
+        "name": "Ghazipur",
+        "centerLon": 83.5904,
+        "centerLat": 25.58742,
+        "file": "detail_tiles/ghazipur_s2_2016.jpg",
+        "uvBounds": [
+          0.282791,
+          0.450957,
+          0.318763,
+          0.5244
+        ],
+        "sizeKB": 230.1
+      },
+      {
+        "id": "buxar",
+        "name": "Buxar",
+        "centerLon": 83.97296,
+        "centerLat": 25.57162,
+        "file": "detail_tiles/buxar_s2_2016.jpg",
+        "uvBounds": [
+          0.337836,
+          0.445777,
+          0.373807,
+          0.51922
+        ],
+        "sizeKB": 200.0
+      },
+      {
+        "id": "ghaghara_confluence",
+        "name": "Ghaghara Confluence",
+        "centerLon": 84.6626,
+        "centerLat": 25.75288,
+        "file": "detail_tiles/ghaghara_confluence_s2_2016.jpg",
+        "uvBounds": [
+          0.437065,
+          0.505207,
+          0.473036,
+          0.578649
+        ],
+        "sizeKB": 227.5
+      },
+      {
+        "id": "patna",
+        "name": "Patna",
+        "centerLon": 85.13802,
+        "centerLat": 25.60932,
+        "file": "detail_tiles/patna_s2_2016.jpg",
+        "uvBounds": [
+          0.505471,
+          0.458138,
+          0.541442,
+          0.53158
+        ],
+        "sizeKB": 198.6
+      },
+      {
+        "id": "munger",
+        "name": "Munger",
+        "centerLon": 86.4731,
+        "centerLat": 25.37735,
+        "file": "detail_tiles/munger_s2_2016.jpg",
+        "uvBounds": [
+          0.697568,
+          0.382082,
+          0.73354,
+          0.455525
+        ],
+        "sizeKB": 154.3
+      },
+      {
+        "id": "bhagalpur",
+        "name": "Bhagalpur",
+        "centerLon": 86.98281,
+        "centerLat": 25.24948,
+        "file": "detail_tiles/bhagalpur_s2_2016.jpg",
+        "uvBounds": [
+          0.770908,
+          0.340157,
+          0.806879,
+          0.4136
+        ],
+        "sizeKB": 161.8
+      },
+      {
+        "id": "kosi_confluence",
+        "name": "Kosi Confluence",
+        "centerLon": 87.25862,
+        "centerLat": 25.40557,
+        "file": "detail_tiles/kosi_confluence_s2_2016.jpg",
+        "uvBounds": [
+          0.810593,
+          0.391334,
+          0.846564,
+          0.464777
+        ],
+        "sizeKB": 184.3
+      },
+      {
+        "id": "farakka",
+        "name": "Farakka Barrage",
+        "centerLon": 87.93279,
+        "centerLat": 24.80456,
+        "file": "detail_tiles/farakka_s2_2016.jpg",
+        "uvBounds": [
+          0.907596,
+          0.194282,
+          0.943567,
+          0.267725
+        ],
+        "sizeKB": 220.7
+      }
+    ],
+    "detailPatchMaxDistM": 98000.0,
+    "detailPatchRadiusDeg": 0.25,
+    "base4KUpgradeDistM": 150000.0,
+    "imageryEditions": {
+      "2016": {
+        "label": "Sentinel-2 Cloudless 2016 (EOX, CC BY 4.0)",
+        "satelliteHigh": "sentinel2_2016_4096.jpg",
+        "satelliteBalanced": "sentinel2_2016_2048.jpg",
+        "detailSuffix": "_s2_2016.jpg",
+        "attributionShort": "Sentinel-2 cloudless (s2maps.eu) by EOX — Copernicus 2016–17 (CC BY 4.0)",
+        "attributionFull": "Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017) — Licensed under CC BY 4.0.",
+        "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)"
+      }
+    },
+    "defaultImageryEdition": "2016"
+  },
+  "datasets": {
+    "rivers": "rivers.json",
+    "glaciers": "glaciers.json",
+    "waterBodies": "water_bodies.json",
+    "landmarks": [
+      "places.json",
+      "peaks.json",
+      "glaciers_valleys.json",
+      "dams_ghats_temples.json"
+    ],
+    "sources": "sources.json"
+  },
+  "restartLabel": "Restart at Prayagraj Sangam (0 km)",
+  "closingCallout": {
+    "hi": "नक्शा यहाँ समाप्त होता है, गंगा आगे सागर की ओर बहती है",
+    "en": "The map ends here. The Ganga flows on towards the sea."
+  },
+  "wideEndView": {
+    "camLon": 87.55,
+    "camLat": 23.95,
+    "camAltM": 92000.0,
+    "lookLon": 88.02,
+    "lookLat": 24.74,
+    "lookAltM": 800.0
+  },
+  "tour": {
+    "id": "prayagraj-farakka-tour",
+    "buttonLabel": "Farakka Tour",
+    "buttonLabelHi": "फरक्का यात्रा",
+    "pauseDurationSec": 3.5,
+    "waitForStopCalloutOnScreen": true,
+    "stops": [
+      {
+        "id": "sangam",
+        "name": "Prayagraj Sangam",
+        "nameHi": "प्रयागराज संगम",
+        "nameHiSource": "provided by editor",
+        "subtitle": "Triveni Sangam — confluence of the Ganga and the Yamuna",
+        "lon": 81.89233,
+        "lat": 25.42223,
+        "camOffsetKm": [
+          -18.0,
+          13.5,
+          22.0
+        ],
+        "osmId": "node/6589820436",
+        "joiningRiver": "Yamuna",
+        "joiningRiverHi": "यमुना",
+        "joiningColor": "#38bdf8",
+        "primaryRiver": "Ganga",
+        "primaryRiverHi": "गंगा",
+        "primaryColor": "#e2e8f0",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 74.8,
+        "riverKm": 0.0,
+        "order": 1
+      },
+      {
+        "id": "mirzapur",
+        "name": "Mirzapur",
+        "nameHi": "मिर्ज़ापुर",
+        "nameHiSource": "OSM name:hi",
+        "subtitle": "Historic Ganga river city along the Vindhya sandstone hills",
+        "lon": 82.569,
+        "lat": 25.14613,
+        "camOffsetKm": [
+          -16.0,
+          12.0,
+          20.0
+        ],
+        "osmId": "node/568448372",
+        "primaryRiver": "Ganga",
+        "primaryRiverHi": "गंगा",
+        "primaryColor": "#e2e8f0",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#38bdf8",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 63.7,
+        "riverKm": 129.2,
+        "order": 2
+      },
+      {
+        "id": "varanasi",
+        "name": "Varanasi",
+        "nameHi": "वाराणसी",
+        "nameHiSource": "OSM name:hi",
+        "subtitle": "Ancient crescent of ghats where the Ganga turns north",
+        "lon": 83.00763,
+        "lat": 25.311,
+        "camOffsetKm": [
+          -18.0,
+          12.5,
+          20.0
+        ],
+        "osmId": "node/287687798",
+        "callout": {
+          "hi": "यहाँ गंगा उत्तर की ओर बहती है",
+          "en": "Here the Ganga flows north"
+        },
+        "primaryRiver": "Ganga",
+        "primaryRiverHi": "गंगा",
+        "primaryColor": "#e2e8f0",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#38bdf8",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 59.6,
+        "riverKm": 208.6,
+        "order": 3
+      },
+      {
+        "id": "ghazipur",
+        "name": "Ghazipur",
+        "nameHi": "ग़ाज़ीपुर",
+        "nameHiSource": "provided by editor",
+        "subtitle": "Ganga bank town downstream of the Gomti confluence",
+        "lon": 83.5904,
+        "lat": 25.58742,
+        "camOffsetKm": [
+          -16.0,
+          12.0,
+          20.0
+        ],
+        "osmId": "node/764159277",
+        "primaryRiver": "Ganga",
+        "primaryRiverHi": "गंगा",
+        "primaryColor": "#e2e8f0",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#38bdf8",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 52.5,
+        "riverKm": 321.4,
+        "order": 4
+      },
+      {
+        "id": "buxar",
+        "name": "Buxar",
+        "nameHi": "बक्सर",
+        "nameHiSource": "OSM name:hi",
+        "subtitle": "Historic Bihar riverside town downstream of the Karmanasa confluence",
+        "lon": 83.97296,
+        "lat": 25.57162,
+        "camOffsetKm": [
+          -16.0,
+          12.0,
+          20.0
+        ],
+        "osmId": "node/245735697",
+        "primaryRiver": "Ganga",
+        "primaryRiverHi": "गंगा",
+        "primaryColor": "#e2e8f0",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#38bdf8",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 52.0,
+        "riverKm": 367.8,
+        "order": 5
+      },
+      {
+        "id": "ghaghara_confluence",
+        "name": "Ghaghara Confluence",
+        "nameHi": "घाघरा संगम",
+        "nameHiSource": "provided by editor",
+        "subtitle": "Himalayan Ghaghara meets the Ganga near Revelganj & Chhapra",
+        "lon": 84.6626,
+        "lat": 25.75288,
+        "camOffsetKm": [
+          -20.0,
+          14.5,
+          24.0
+        ],
+        "osmId": "relation/15793911",
+        "joiningRiver": "Ghaghara",
+        "joiningRiverHi": "घाघरा",
+        "joiningColor": "#22d3ee",
+        "primaryRiver": "Ganga",
+        "primaryRiverHi": "गंगा",
+        "primaryColor": "#e2e8f0",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 45.1,
+        "riverKm": 464.5,
+        "order": 6
+      },
+      {
+        "id": "patna",
+        "name": "Patna",
+        "nameHi": "पटना",
+        "nameHiSource": "OSM name:hi",
+        "subtitle": "Ancient Pataliputra — flanked by the Son, Gandak, and Punpun",
+        "lon": 85.13802,
+        "lat": 25.60932,
+        "camOffsetKm": [
+          -20.0,
+          14.5,
+          24.0
+        ],
+        "osmId": "node/509907130",
+        "primaryRiver": "Ganga",
+        "primaryRiverHi": "गंगा",
+        "primaryColor": "#e2e8f0",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#38bdf8",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 42.1,
+        "riverKm": 525.9,
+        "order": 7
+      },
+      {
+        "id": "munger",
+        "name": "Munger",
+        "nameHi": "मुंगेर",
+        "nameHiSource": "OSM name:hi",
+        "subtitle": "Bend of the Ganga near the Kiul–Harohar & Burhi Gandak confluences",
+        "lon": 86.4731,
+        "lat": 25.37735,
+        "camOffsetKm": [
+          -18.0,
+          13.5,
+          22.0
+        ],
+        "osmId": "node/1677413832",
+        "primaryRiver": "Ganga",
+        "primaryRiverHi": "गंगा",
+        "primaryColor": "#e2e8f0",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#38bdf8",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 35.0,
+        "riverKm": 692.0,
+        "order": 8
+      },
+      {
+        "id": "bhagalpur",
+        "name": "Bhagalpur",
+        "nameHi": "भागलपुर",
+        "nameHiSource": "OSM name:hi",
+        "subtitle": "Vikramshila Gangetic plain city along wide braided channels",
+        "lon": 86.98281,
+        "lat": 25.24948,
+        "camOffsetKm": [
+          -18.0,
+          13.5,
+          22.0
+        ],
+        "osmId": "node/245731197",
+        "primaryRiver": "Ganga",
+        "primaryRiverHi": "गंगा",
+        "primaryColor": "#e2e8f0",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#38bdf8",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 26.4,
+        "riverKm": 769.3,
+        "order": 9
+      },
+      {
+        "id": "kosi_confluence",
+        "name": "Kosi Confluence",
+        "nameHi": "कोसी संगम",
+        "nameHiSource": "provided by editor",
+        "subtitle": "Himalayan Kosi joins the Ganga at Kursela",
+        "lon": 87.25862,
+        "lat": 25.40557,
+        "camOffsetKm": [
+          -20.0,
+          15.0,
+          24.0
+        ],
+        "osmId": "relation/5702599",
+        "joiningRiver": "Kosi",
+        "joiningRiverHi": "कोसी नदी",
+        "joiningColor": "#60a5fa",
+        "primaryRiver": "Ganga",
+        "primaryRiverHi": "गंगा",
+        "primaryColor": "#e2e8f0",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 24.0,
+        "riverKm": 817.2,
+        "order": 10
+      },
+      {
+        "id": "farakka",
+        "name": "Farakka Barrage",
+        "nameHi": "फरक्का बैराज",
+        "nameHiSource": "provided by editor",
+        "subtitle": "Major barrage on the lower Ganga near the West Bengal–Jharkhand border",
+        "lon": 87.93279,
+        "lat": 24.80456,
+        "camOffsetKm": [
+          -18.0,
+          13.5,
+          22.0
+        ],
+        "osmId": "way/205729455",
+        "primaryRiver": "Ganga",
+        "primaryRiverHi": "गंगा",
+        "primaryColor": "#e2e8f0",
+        "joiningRiver": "",
+        "joiningRiverHi": "",
+        "joiningColor": "#38bdf8",
+        "outRiver": "",
+        "outRiverHi": "",
+        "elevationM": 21.0,
+        "riverKm": 953.3,
+        "order": 11
+      }
+    ]
+  },
+  "cameraBookmarks": [
+    {
+      "id": "overview",
+      "label": "Overview",
+      "targetLon": 84.98,
+      "targetLat": 25.3,
+      "camOffsetKm": [
+        0.0,
+        620.0,
+        440.0
+      ],
+      "phoneTargetLon": 84.98,
+      "phoneTargetLat": 25.45,
+      "phoneCamOffsetKm": [
+        0.0,
+        2250.0,
+        720.0
+      ]
+    },
+    {
+      "id": "sangam",
+      "label": "Sangam",
+      "targetLon": 81.89233,
+      "targetLat": 25.42223,
+      "camOffsetKm": [
+        -18.0,
+        13.5,
+        22.0
+      ]
+    },
+    {
+      "id": "mirzapur",
+      "label": "Mirzapur",
+      "targetLon": 82.569,
+      "targetLat": 25.14613,
+      "camOffsetKm": [
+        -16.0,
+        12.0,
+        20.0
+      ]
+    },
+    {
+      "id": "varanasi",
+      "label": "Varanasi",
+      "targetLon": 83.00763,
+      "targetLat": 25.311,
+      "camOffsetKm": [
+        -18.0,
+        12.5,
+        20.0
+      ]
+    },
+    {
+      "id": "ghazipur",
+      "label": "Ghazipur",
+      "targetLon": 83.5904,
+      "targetLat": 25.58742,
+      "camOffsetKm": [
+        -16.0,
+        12.0,
+        20.0
+      ]
+    },
+    {
+      "id": "buxar",
+      "label": "Buxar",
+      "targetLon": 83.97296,
+      "targetLat": 25.57162,
+      "camOffsetKm": [
+        -16.0,
+        12.0,
+        20.0
+      ]
+    },
+    {
+      "id": "ghaghara_confluence",
+      "label": "Ghaghara",
+      "targetLon": 84.6626,
+      "targetLat": 25.75288,
+      "camOffsetKm": [
+        -20.0,
+        14.5,
+        24.0
+      ]
+    },
+    {
+      "id": "patna",
+      "label": "Patna",
+      "targetLon": 85.13802,
+      "targetLat": 25.60932,
+      "camOffsetKm": [
+        -20.0,
+        14.5,
+        24.0
+      ]
+    },
+    {
+      "id": "munger",
+      "label": "Munger",
+      "targetLon": 86.4731,
+      "targetLat": 25.37735,
+      "camOffsetKm": [
+        -18.0,
+        13.5,
+        22.0
+      ]
+    },
+    {
+      "id": "bhagalpur",
+      "label": "Bhagalpur",
+      "targetLon": 86.98281,
+      "targetLat": 25.24948,
+      "camOffsetKm": [
+        -18.0,
+        13.5,
+        22.0
+      ]
+    },
+    {
+      "id": "kosi_confluence",
+      "label": "Kosi",
+      "targetLon": 87.25862,
+      "targetLat": 25.40557,
+      "camOffsetKm": [
+        -20.0,
+        15.0,
+        24.0
+      ]
+    },
+    {
+      "id": "farakka",
+      "label": "Farakka",
+      "targetLon": 87.93279,
+      "targetLat": 24.80456,
+      "camOffsetKm": [
+        -18.0,
+        13.5,
+        22.0
+      ]
+    }
+  ]
+}

@@ -67,10 +67,26 @@
       ]
     },
     {
-      "id": "prayagraj-sundarbans",
-      "name": "Prayagraj to Sundarbans Delta (Middle & Lower Ganga)",
+      "id": "prayagraj-farakka",
+      "name": "Prayagraj to Farakka",
+      "nameEn": "Prayagraj to Farakka",
+      "nameHi": "प्रयागराज से फरक्का",
+      "status": "active",
+      "path": "data/reaches/prayagraj-farakka/region.json",
+      "riverKmSpan": [
+        0,
+        1020.0
+      ],
+      "elevationSpanM": [
+        14,
+        3529
+      ]
+    },
+    {
+      "id": "farakka-sagar",
+      "name": "Farakka to Ganga Sagar (Delta)",
       "status": "extensible_slot",
-      "path": "data/reaches/prayagraj-sundarbans/region.json"
+      "path": "data/reaches/farakka-sagar/region.json"
     }
   ]
 }

@@ -462,6 +462,9 @@ export class LabelSystem {
 
     candidates.sort((a, b) => {
       if (a.isPinned !== b.isPinned) return a.isPinned ? -1 : 1;
+      const aPF = Boolean(a.item.data.pinFirst);
+      const bPF = Boolean(b.item.data.pinFirst);
+      if (aPF !== bPF) return aPF ? -1 : 1;
       if (a.item.isCard !== b.item.isCard) return a.item.isCard ? -1 : 1;
       if (a.tier !== b.tier) return a.tier - b.tier;
       if (Math.abs(b.score - a.score) > 0.5) return b.score - a.score;
@@ -531,7 +534,19 @@ export class LabelSystem {
             { lx: sx - w - 9, ly: sy - h * 0.5 },
             { lx: sx + 9, ly: sy + 6 },
             { lx: sx - w * 0.5, ly: sy + 10 },
-            ...(isPinned ? [{ lx: clampX(sx - w * 0.5), ly: clampY(sy - h - 8) }] : []),
+            ...(isPinned || item.data.pinFirst
+              ? [
+                  { lx: clampX(sx - w * 0.5), ly: clampY(sy - h - 24) },
+                  { lx: clampX(sx - w * 0.5), ly: clampY(sy + 24) },
+                  { lx: clampX(sx + 24), ly: clampY(sy - h - 14) },
+                  { lx: clampX(sx - w - 24), ly: clampY(sy - h - 14) },
+                  { lx: clampX(sx - w), ly: clampY(sy + 46) },
+                  { lx: clampX(sx - w), ly: clampY(sy - h - 46) },
+                  { lx: clampX(sx - w), ly: clampY(sy + 72) },
+                  { lx: clampX(sx - w), ly: clampY(sy - h - 72) },
+                  { lx: clampX(sx - w * 0.5), ly: clampY(sy - h - 8) },
+                ]
+              : []),
           ];
 
       let chosen = null;
