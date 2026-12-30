@@ -279,7 +279,8 @@ export class LabelSystem {
     pill.appendChild(iconSpan);
 
     const nameSpan = document.createElement("span");
-    nameSpan.textContent = lm.isGangaBanner ? lm.name : this._formatName(lm.name, lm.nameHi);
+    nameSpan.textContent =
+      lm.isGangaBanner && !lm.followLangSwitch ? lm.name : this._formatName(lm.name, lm.nameHi);
     pill.appendChild(nameSpan);
 
     if (lm.category === "peak" || lm.subtype === "river_source") {

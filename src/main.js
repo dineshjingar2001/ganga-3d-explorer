@@ -323,8 +323,13 @@ class GangaExplorerApp {
     legendEl.innerHTML =
       items
         .map((it) => {
-          // Keep compact legend concise in 'both' mode so #filter-bar never overflows; full bilingual appears in tooltip & 3D labels
-          const dispName = this.langMode === "hi" ? it.nameHi || it.name : it.name;
+          // Keep compact legend concise in 'both' mode so #filter-bar never overflows; allow opt-in bilingual main route label
+          const dispName =
+            this.langMode === "hi"
+              ? it.nameHi || it.name
+              : this.langMode === "both" && it.bilingualInLegend && it.nameHi
+              ? `${it.name} / ${it.nameHi}`
+              : it.name;
           const bilingTip = it.nameHi ? `${it.name} (${it.nameHi})` : it.name;
           const lenTxt = it.lengthLabel || (it.lengthKm ? `${it.lengthKm} km` : "");
           const clipTag = it.isClippedByMapEdge ? "*" : "";

@@ -30,6 +30,7 @@ export class RiverSystem {
     this.showTributaries = true;
     this.showGlacierOutline = true;
     this.ribbonAuditCenters = {};
+    this._extraTextures = [];
 
     this.uniforms = {
       uTime: { value: 0.0 },
@@ -538,10 +539,11 @@ export class RiverSystem {
         ]
       : null;
 
+    const seaMinLift = this.reachData.region.seaLevelMinLiftM || 2.2;
     const effectiveLiftAtZ = (baseLift, z) => {
       if (!seaTaperZ) return baseLift;
       const t = THREE.MathUtils.clamp((z - seaTaperZ[0]) / Math.max(1.0, seaTaperZ[1] - seaTaperZ[0]), 0.0, 1.0);
-      return THREE.MathUtils.lerp(baseLift, 2.2, t * t * (3.0 - 2.0 * t));
+      return THREE.MathUtils.lerp(baseLift, seaMinLift, t * t * (3.0 - 2.0 * t));
     };
 
     const createDrapedWaterMat = (writeDepth) =>
@@ -651,8 +653,9 @@ export class RiverSystem {
         `,
       });
 
-    // Draped OSM water polygons (write depth) & approximate-width gap-fill ribbons (depth-clipped flush)
-    const drapedRiverMat = createDrapedWaterMat(true);
+    // Draped OSM water polygons & approximate-width gap-fill ribbons
+    // Opt-in seaWaterNoDepthWrite disables MSAA internal triangle edge depth-rejection on wide translucent estuary polygons
+    const drapedRiverMat = createDrapedWaterMat(!this.reachData.region.seaWaterNoDepthWrite);
     const drapedRiverFillMat = createDrapedWaterMat(false);
 
     // Precompute world-space channel polylines for colour-only classification of connected OSM water multipolygons
@@ -840,6 +843,161 @@ export class RiverSystem {
     const isLargePlains = waterLiftBase > 15.0;
 
     for (const wb of list) {
+      if (wb.mode === "masked_draped" && wb.maskFile && Array.isArray(wb.bbox) && wb.bbox.length === 4) {
+        const [lon0, lat0, lon1, lat1] = wb.bbox;
+        const nw = this.projector.lonLatToXZ(lon0, lat1);
+        const se = this.projector.lonLatToXZ(lon1, lat0);
+        const segX = Math.max(8, wb.segX || 96);
+        const segZ = Math.max(8, wb.segZ || 160);
+        const vCount = (segX + 1) * (segZ + 1);
+        const pos = new Float32Array(vCount * 3);
+        const uvs = new Float32Array(vCount * 2);
+        let pIdx = 0;
+        let uvIdx = 0;
+        for (let iz = 0; iz <= segZ; iz++) {
+          const tz = iz / segZ;
+          const z = nw.z + tz * (se.z - nw.z);
+          const v = 1.0 - tz;
+          for (let ix = 0; ix <= segX; ix++) {
+            const tx = ix / segX;
+            const x = nw.x + tx * (se.x - nw.x);
+            const y = this.terrain.sampleMeshHeight(x, z, true) + effectiveLiftAtZ(waterLiftBase, z);
+            pos[pIdx++] = x;
+            pos[pIdx++] = y;
+            pos[pIdx++] = z;
+            uvs[uvIdx++] = tx;
+            uvs[uvIdx++] = v;
+          }
+        }
+        const indices = new Uint32Array(segX * segZ * 6);
+        let ii = 0;
+        const stride = segX + 1;
+        for (let iz = 0; iz < segZ; iz++) {
+          for (let ix = 0; ix < segX; ix++) {
+            const a = iz * stride + ix;
+            const b = a + 1;
+            const c = a + stride;
+            const d = c + 1;
+            indices[ii++] = a;
+            indices[ii++] = c;
+            indices[ii++] = b;
+            indices[ii++] = b;
+            indices[ii++] = c;
+            indices[ii++] = d;
+          }
+        }
+        const gridGeom = new THREE.BufferGeometry();
+        gridGeom.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+        gridGeom.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
+        gridGeom.setIndex(new THREE.BufferAttribute(indices, 1));
+        gridGeom.computeBoundingSphere();
+
+        const maskTex = new THREE.TextureLoader().load(`${this.reachData.baseDir}/${wb.maskFile}`);
+        maskTex.wrapS = THREE.ClampToEdgeWrapping;
+        maskTex.wrapT = THREE.ClampToEdgeWrapping;
+        maskTex.minFilter = THREE.LinearMipmapLinearFilter;
+        maskTex.magFilter = THREE.LinearFilter;
+        maskTex.colorSpace = THREE.NoColorSpace;
+        this._extraTextures.push(maskTex);
+
+        const maskedMat = new THREE.ShaderMaterial({
+          uniforms: {
+            uTime: this.uniforms.uTime,
+            uCamPos: this.uniforms.uCamPos,
+            uSeaFadeZ: { value: seaFadeZ },
+            uSeaFadeCenter: { value: seaFadeCenter },
+            uSeaFadeRadii: { value: seaFadeRadii },
+            uMaskMap: { value: maskTex },
+          },
+          transparent: true,
+          depthWrite: false,
+          depthTest: true,
+          polygonOffset: true,
+          polygonOffsetFactor: -3,
+          polygonOffsetUnits: -3,
+          side: THREE.DoubleSide,
+          vertexShader: /* glsl */ `
+            varying vec3 vWorldPos;
+            varying vec2 vMaskUv;
+            void main() {
+              vMaskUv = uv;
+              vec4 wp = modelMatrix * vec4(position, 1.0);
+              vWorldPos = wp.xyz;
+              gl_Position = projectionMatrix * viewMatrix * wp;
+            }
+          `,
+          fragmentShader: /* glsl */ `
+            uniform float uTime;
+            uniform vec3 uCamPos;
+            uniform vec2 uSeaFadeZ;
+            uniform vec2 uSeaFadeCenter;
+            uniform vec4 uSeaFadeRadii;
+            uniform sampler2D uMaskMap;
+            varying vec3 vWorldPos;
+            varying vec2 vMaskUv;
+
+            float hash21(vec2 p) {
+              p = fract(p * vec2(123.34, 456.21));
+              p += dot(p, p + 45.32);
+              return fract(p.x * p.y);
+            }
+            float vnoise(vec2 p) {
+              vec2 i = floor(p), f = fract(p);
+              f = f * f * (3.0 - 2.0 * f);
+              return mix(
+                mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+                mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x),
+                f.y
+              );
+            }
+
+            void main() {
+              float maskA = texture2D(uMaskMap, vMaskUv).r;
+              if (maskA < 0.02) discard;
+
+              vec2 flowDir = normalize(vec2(-0.62, 0.78));
+              vec2 p = vWorldPos.xz * 0.0042 - flowDir * uTime * 0.42;
+              float n1 = vnoise(p * 1.4);
+              float n2 = vnoise(p * 3.1 + vec2(11.4, -7.2) + flowDir * uTime * 0.18);
+              float ripple = 0.58 * n1 + 0.42 * n2;
+
+              vec3 N = normalize(vec3((n1 - 0.5) * 0.15, 1.0, (n2 - 0.5) * 0.15));
+              vec3 V = normalize(uCamPos - vWorldPos);
+              float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+
+              vec3 baseCol = vec3(0.74, 0.80, 0.87);
+              vec3 sunlitCol = vec3(0.90, 0.94, 0.98);
+              vec3 sheenCol = vec3(0.98, 0.99, 1.00);
+
+              vec3 col = mix(baseCol, sunlitCol, 0.34 + 0.56 * ripple);
+              col = mix(col, sheenCol, fresnel * 0.42);
+
+              vec3 L = normalize(vec3(-0.08, 0.94, 0.33));
+              vec3 H = normalize(L + V);
+              float spec = pow(max(dot(N, H), 0.0), 56.0) * (0.18 + 0.24 * ripple);
+              col += vec3(0.96, 0.98, 1.0) * spec;
+
+              float seaFade = 1.0 - smoothstep(uSeaFadeZ.x, uSeaFadeZ.y, vWorldPos.z);
+              if (vWorldPos.z > uSeaFadeCenter.y && uSeaFadeRadii.y < 1e8) {
+                vec2 dp = vWorldPos.xz - uSeaFadeCenter;
+                float rIn = length(vec2(dp.x / max(1.0, uSeaFadeRadii.x), max(0.0, dp.y) / max(1.0, uSeaFadeRadii.z)));
+                float rOut = length(vec2(dp.x / max(1.0, uSeaFadeRadii.y), max(0.0, dp.y) / max(1.0, uSeaFadeRadii.w)));
+                float tRadial = rIn <= 1.0 ? 0.0 : clamp((rIn - 1.0) / max(0.001, rIn - rOut), 0.0, 1.0);
+                seaFade = min(seaFade, 1.0 - smoothstep(0.0, 1.0, tRadial));
+              }
+              float alpha = 0.92 * seaFade * maskA;
+              if (alpha < 0.01) discard;
+              gl_FragColor = vec4(col, alpha);
+            }
+          `,
+        });
+
+        const mesh = new THREE.Mesh(gridGeom, maskedMat);
+        mesh.renderOrder = 2;
+        this.group.add(mesh);
+        continue;
+      }
+
       if (wb.mode === "draped" && wb.approximateWidth && Array.isArray(wb.centerline) && wb.centerline.length >= 2) {
         const halfW = (wb.widthMeters || 76) * 0.5;
         const isCanal = wb.kind === "canal";
@@ -1236,6 +1394,10 @@ export class RiverSystem {
       this.group.remove(child);
       if (child.geometry) child.geometry.dispose();
       if (child.material && child.material !== this.riverMaterial) child.material.dispose();
+    }
+    if (this._extraTextures) {
+      for (const tex of this._extraTextures) tex.dispose();
+      this._extraTextures = [];
     }
     this.mainRiversMesh = null;
     this.tributariesMesh = null;
