@@ -483,7 +483,7 @@ export class CameraController {
         totalKm: samples[samples.length - 1].km,
         eleM: fc.elevationM,
         riverName: shortRivers,
-        stage: `${fc.name} Confluence`,
+        stage: /\bconfluence\b/i.test(fc.name) ? fc.name : `${fc.name} Confluence`,
         activePrayagId: fc.id || null,
       };
     }
